@@ -991,12 +991,40 @@ function renderConfig(view) {
       </div>
     </div>
 
+    <div class="card card-pad" style="margin-top:1rem">
+      <h3>Acesso ao sistema</h3>
+      <p class="muted" style="margin-bottom:1rem">E-mail e senha usados na tela de entrada.</p>
+      <div class="modal-body" style="padding:0">
+        <div class="field"><label>Seu nome</label><input id="acName" value="${esc(window.Auth?.account()?.name || "")}" /></div>
+        <div class="field"><label>E-mail</label><input type="email" id="acEmail" value="${esc(window.Auth?.account()?.email || "")}" /></div>
+        <div class="field"><label>Nova senha</label><input type="password" id="acPass" placeholder="Deixe vazio para manter" autocomplete="new-password" /></div>
+        <div class="field"><label>Confirmar nova senha</label><input type="password" id="acPass2" autocomplete="new-password" /></div>
+        <div class="field full"><label>Senha atual *</label><input type="password" id="acCurrent" autocomplete="current-password" /></div>
+      </div>
+      <div style="display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap">
+        <button class="btn" id="acSave">Salvar acesso</button>
+        <button class="btn btn-light" id="acLogout">Sair do sistema</button>
+      </div>
+    </div>
+
     <div class="card card-pad" style="margin-top:1rem;border-color:#efc9bf">
       <h3 style="color:var(--red)">Zona de perigo</h3>
       <p class="muted" style="margin-bottom:1rem">Apaga todos os agendamentos, estoque e financeiro e volta para a configuração inicial. Não tem como desfazer.</p>
       <button class="btn btn-danger" id="cfReset">Apagar todos os dados</button>
     </div>`;
 
+  $("#acLogout").addEventListener("click", () => window.Auth?.logout());
+  $("#acSave").addEventListener("click", async () => {
+    const email = $("#acEmail").value.trim(), pass = $("#acPass").value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast("Digite um e-mail válido");
+    if (pass && pass.length < 6) return toast("A nova senha precisa ter pelo menos 6 caracteres");
+    if (pass !== $("#acPass2").value) return toast("As senhas novas não conferem");
+    if (!$("#acCurrent").value) return toast("Digite a senha atual para confirmar");
+    const err = await window.Auth.changeCredentials({ current: $("#acCurrent").value, email, name: $("#acName").value.trim(), password: pass });
+    if (err) return toast(err);
+    render();
+    toast("Acesso atualizado 🔒");
+  });
   $("#cfSave").addEventListener("click", () => {
     const open = $("#cfOpen").value, close = $("#cfClose").value;
     if (!open || !close || toMin(close) <= toMin(open)) return toast("O horário de fechamento deve ser depois da abertura");
