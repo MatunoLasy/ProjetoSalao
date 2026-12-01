@@ -1,26 +1,39 @@
-# 🌿 Gestão do Salão (uso interno)
+# 🌿 Gestão do Salão
 
-Sistema para organizar o salão: agenda por profissional, estoque, financeiro e relatórios.
-Abra o `index.html` no navegador. Não precisa instalar nada.
+Sistema completo para salão de beleza, com visual botânico. Abra o `index.html` no navegador. Não precisa instalar nada.
+
+## Funcionalidades
+
+**Atendimento**
+- **Agenda**: grade do dia com uma coluna por profissional. Agendamentos recorrentes (semanal, quinzenal, mensal), bloqueio de horário (almoço, folga, férias), situações (agendado, confirmado, concluído, faltou), uso de sessão de pacote e conflito de horário bloqueado.
+- **Lista de espera**: clientes aguardando vaga, com botão para agendar e para avisar pelo WhatsApp.
+- **Comandas (PDV)**: serviços, produtos, venda e uso de pacotes, serviço dividido entre duas profissionais, desconto por item e geral, resgate de pontos, várias formas de pagamento na mesma comanda, troco, fiado e crédito da cliente. Recibo para imprimir. Ao fechar: lança no financeiro, baixa o estoque, calcula as comissões e conclui o agendamento.
+- **Caixa**: abertura, sangria, suprimento, resumo por forma de pagamento, dinheiro esperado e fechamento com conferência.
+- **Clientes (CRM)**: ficha com histórico, ficha técnica/anamnese, etiquetas, pacotes, débitos, créditos e pontos. Filtros para aniversariantes e clientes afastadas (30/60/90 dias).
+- **Lembretes & WhatsApp**: confirmação dos horários de amanhã, aniversariantes e recuperação de clientes afastadas, com mensagens prontas e editáveis.
+
+**Gestão**
+- **Financeiro**: receitas e despesas, contas a pagar e a receber, despesas recorrentes, pagamento parcial e fluxo de caixa diário.
+- **Comissões**: % por profissional, % específica por serviço, % para produtos, divisão de serviço, opção de descontar a taxa do cartão. Detalhamento por período e registro do pagamento.
+- **Estoque**: com consumo fracionado (ex.: cada escova usa 30 ml de shampoo e o estoque baixa sozinho), alerta de mínimo, entradas, vendas e ajustes.
+- **Pacotes**: ex.: 4 escovas por R$ 200, com validade e controle de sessões.
+- **Relatórios**: faturamento por dia, por profissional, por serviço e por forma de pagamento, produtos vendidos, clientes que mais gastaram, faltas e DRE simplificado.
+
+**Cadastros**
+- Profissionais, serviços, **usuários com permissões** (Administração, Recepção, Profissional) e configurações (horários, fidelidade, taxas de cartão, mensagens e backup).
 
 ## Acesso
-No primeiro uso, o sistema pede para criar um e-mail e senha. Depois disso, sempre abre na tela de entrada.
-- "Lembrar de mim" mantém o acesso por 30 dias neste computador.
-- Após 5 senhas erradas, o login fica bloqueado por 30 segundos.
-- E-mail e senha podem ser trocados em *Configurações → Acesso ao sistema*.
-- A senha não é recuperável: "Esqueci a senha" cria um novo acesso e apaga os dados (importe um backup depois).
+- No primeiro uso, cria-se o acesso de administração. Outros usuários são criados em *Usuários*.
+- A profissional vê só a própria agenda e as próprias comissões. A recepção não vê financeiro, relatórios nem configurações.
+- "Lembrar de mim" mantém o acesso por 30 dias. Após 5 senhas erradas, o login fica bloqueado por 30 segundos.
 
-> O login protege o sistema neste navegador, mas não é segurança de servidor: quem tiver o computador e conhecimento técnico consegue acessar os dados. Para vender como produto online, o próximo passo é ter um servidor com contas e banco de dados.
+## Estrutura
+- `index.html`: página, tela de login e menu
+- `styles.css`, `auth.css`: visual
+- `auth.js`: login, usuários e cenário de plantas
+- `js/core.js`: dados, utilitários, formulários, navegação
+- `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/gestao.js`, `js/cadastros.js`: módulos
 
-## Menu
-- **Agenda**: grade de horários do dia com uma coluna por profissional. Clique num horário vazio para agendar e num agendamento para editar ou mudar a situação (Agendado, Confirmado, Concluído, Faltou). Não deixa marcar duas clientes no mesmo horário com a mesma profissional.
-- **Profissionais**: cadastro (nome, função, telefone, % de comissão, ativa/inativa).
-- **Serviços**: lista de serviços com duração e preço (usados para preencher o agendamento).
-- **Estoque**: produtos, quantidade, estoque mínimo com alerta, entradas, uso no salão e vendas.
-- **Financeiro**: entradas e saídas do mês. Atendimentos concluídos entram sozinhos.
-- **Relatórios**: faturamento por profissional, comissões, serviços mais feitos, clientes frequentes, lucro estimado.
-- **Configurações**: nome do salão, horário de funcionamento, intervalo da grade, backup.
-
-## Importante: backup
-Os dados ficam salvos **no navegador do computador onde você usa o sistema**.
-Use *Configurações → Baixar backup* com frequência e guarde o arquivo em local seguro.
+## Importante
+Os dados ficam salvos **no navegador do computador** onde o sistema é usado. Faça backup em *Configurações → Baixar backup*.
+O login protege o uso no navegador, mas não substitui um servidor. Agendamento online pela cliente, envio automático de WhatsApp, pagamento online, app próprio e nota fiscal **precisam de um servidor**.

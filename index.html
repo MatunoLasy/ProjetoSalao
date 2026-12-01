@@ -78,6 +78,10 @@
       <div class="auth-panel" id="forgotPanel" hidden>
         <h1>Esqueceu a senha?</h1>
         <p class="auth-sub">Por segurança, a senha não pode ser vista nem recuperada.</p>
+        <div class="auth-note" id="forgotMany" hidden>
+          Peça para a <b>administração do salão</b> criar uma nova senha para você em <i>Usuários e permissões</i>.
+        </div>
+        <div id="forgotSingle">
         <div class="auth-note">
           Você pode <b>criar um novo acesso</b>, mas isso <b>apaga todos os dados</b> salvos neste navegador.
           Se você tiver um arquivo de backup, poderá importá-lo depois em <i>Configurações</i>.
@@ -89,6 +93,7 @@
         </label>
         <p class="auth-error" id="resetError" role="alert"></p>
         <button type="button" class="auth-btn danger" id="resetBtn"><span class="lbl">Apagar e criar novo acesso</span></button>
+        </div>
         <button type="button" class="a-link back" id="backBtn">← Voltar para o login</button>
       </div>
     </div>
@@ -105,34 +110,24 @@
         </div>
       </div>
       <nav class="menu" id="menu">
-        <a href="#agenda" data-view="agenda">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
-          Agenda
-        </a>
-        <a href="#profissionais" data-view="profissionais">
-          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>
-          Profissionais
-        </a>
-        <a href="#servicos" data-view="servicos">
-          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/></svg>
-          Serviços
-        </a>
-        <a href="#estoque" data-view="estoque">
-          <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
-          Estoque <span class="badge" id="stockBadge" hidden></span>
-        </a>
-        <a href="#financeiro" data-view="financeiro">
-          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg>
-          Financeiro
-        </a>
-        <a href="#relatorios" data-view="relatorios">
-          <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-          Relatórios
-        </a>
-        <a href="#config" data-view="config">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          Configurações
-        </a>
+        <span class="menu-group">Atendimento</span>
+        <a href="#agenda" data-view="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span class="m-label">Agenda</span></a>
+        <a href="#espera" data-view="espera"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span class="m-label">Lista de espera</span><span class="badge soft" id="waitBadge" hidden></span></a>
+        <a href="#comandas" data-view="comandas"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="m-label">Comandas</span><span class="badge" id="comandaBadge" hidden></span></a>
+        <a href="#caixa" data-view="caixa"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8V5h10v3M3 13h18"/></svg><span class="m-label">Caixa</span><i class="live-dot" id="cashDot" hidden title="Caixa aberto"></i></a>
+        <a href="#clientes" data-view="clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span class="m-label">Clientes</span></a>
+        <a href="#lembretes" data-view="lembretes"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/></svg><span class="m-label">Lembretes & WhatsApp</span></a>
+        <span class="menu-group">Gestão</span>
+        <a href="#financeiro" data-view="financeiro"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg><span class="m-label">Financeiro</span></a>
+        <a href="#comissoes" data-view="comissoes"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span class="m-label">Comissões</span></a>
+        <a href="#estoque" data-view="estoque"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span class="m-label">Estoque</span><span class="badge" id="stockBadge" hidden></span></a>
+        <a href="#pacotes" data-view="pacotes"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg><span class="m-label">Pacotes</span></a>
+        <a href="#relatorios" data-view="relatorios"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="m-label">Relatórios</span></a>
+        <span class="menu-group">Cadastros</span>
+        <a href="#profissionais" data-view="profissionais"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg><span class="m-label">Profissionais</span></a>
+        <a href="#servicos" data-view="servicos"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/></svg><span class="m-label">Serviços</span></a>
+        <a href="#usuarios" data-view="usuarios"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span class="m-label">Usuários</span></a>
+        <a href="#config" data-view="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="m-label">Configurações</span></a>
       </nav>
       <div class="sidebar-user">
         <span class="avatar-sm" id="userInitials">·</span>
@@ -180,7 +175,12 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="app.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/agenda.js"></script>
+  <script src="js/comandas.js"></script>
+  <script src="js/clientes.js"></script>
+  <script src="js/gestao.js"></script>
+  <script src="js/cadastros.js"></script>
   <script src="auth.js"></script>
 </body>
 </html>

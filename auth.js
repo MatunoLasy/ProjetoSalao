@@ -41,13 +41,26 @@
     return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
   };
 
-  const account = () => store.get(AUTH_KEY);
-  function hasSession() {
-    const acc = account();
-    if (!acc) return false;
-    const s = store.get(SESSION_KEY, sessionStorage) || store.get(SESSION_KEY);
-    return !!s && s.email === acc.email && (!s.exp || s.exp > Date.now());
+  // { users: [{ id, email, name, salt, hash, role, proId }] }
+  function db() {
+    const d = store.get(AUTH_KEY);
+    if (!d) return { users: [] };
+    if (!d.users && d.email) { // versão antiga: um único acesso
+      const m = { users: [{ id: "u" + Date.now().toString(36), email: d.email, name: d.name, salt: d.salt, hash: d.hash, role: "admin", createdAt: d.createdAt }] };
+      store.set(AUTH_KEY, m);
+      return m;
+    }
+    return d;
   }
+  const users = () => db().users;
+  const account = () => users().length ? users()[0] : null;
+  let current = null;
+  function sessionUser() {
+    const s = store.get(SESSION_KEY, sessionStorage) || store.get(SESSION_KEY);
+    if (!s || (s.exp && s.exp < Date.now())) return null;
+    return users().find((u) => u.id === s.userId) || null;
+  }
+  const hasSession = () => !!(current = sessionUser());
 
   // =========================================================
   // Cena de plantas
@@ -332,8 +345,9 @@
       if (pass !== $("#authPass2").value) return fail("As senhas não conferem.", "#authPass2");
       btn.classList.add("loading"); btn.disabled = true;
       const salt = newSalt();
-      store.set(AUTH_KEY, { email, name: $("#authName").value.trim(), salt, hash: await hashPassword(pass, salt), createdAt: new Date().toISOString() });
-      startSession(email, true);
+      const u = { id: "u" + Date.now().toString(36), email, name: $("#authName").value.trim(), salt, hash: await hashPassword(pass, salt), role: "admin", createdAt: new Date().toISOString() };
+      store.set(AUTH_KEY, { users: [u] });
+      startSession(u, true);
       return enter();
     }
 
@@ -341,11 +355,11 @@
     if (wait) return fail(`Muitas tentativas. Aguarde ${wait}s e tente de novo.`);
 
     btn.classList.add("loading"); btn.disabled = true;
-    const acc = account();
-    const [hash] = await Promise.all([hashPassword(pass, acc.salt), new Promise((res) => setTimeout(res, 450))]);
+    const acc = users().find((u) => u.email === email);
+    const [hash] = await Promise.all([hashPassword(pass, acc?.salt || "x"), new Promise((res) => setTimeout(res, 450))]);
     btn.classList.remove("loading"); btn.disabled = false;
 
-    if (email !== acc.email || hash !== acc.hash) {
+    if (!acc || hash !== acc.hash) {
       const l = store.get(LOCK_KEY) || { tries: 0 };
       l.tries = (l.tries || 0) + 1;
       if (l.tries >= MAX_TRIES) { l.until = Date.now() + LOCK_SECONDS * 1000; l.tries = 0; }
@@ -353,18 +367,24 @@
       return fail(l.until ? `Muitas tentativas. Aguarde ${LOCK_SECONDS}s.` : "E-mail ou senha incorretos.", "#authEmail", "#authPass");
     }
     store.del(LOCK_KEY);
-    startSession(email, $("#authRemember").checked);
+    startSession(acc, $("#authRemember").checked);
     enter();
   });
 
-  function startSession(email, remember) {
-    const s = { email, at: Date.now() };
+  function startSession(u, remember) {
+    current = u;
+    const s = { userId: u.id, at: Date.now() };
     store.set(SESSION_KEY, s, sessionStorage);
     if (remember) store.set(SESSION_KEY, { ...s, exp: Date.now() + REMEMBER_DAYS * 864e5 });
   }
 
   // Esqueci a senha
-  $("#forgotBtn").addEventListener("click", () => { showPanel("forgot"); $("#resetConfirm").value = ""; $("#resetError").textContent = ""; });
+  $("#forgotBtn").addEventListener("click", () => {
+    showPanel("forgot"); $("#resetConfirm").value = ""; $("#resetError").textContent = "";
+    const many = users().length > 1;
+    $("#forgotMany").hidden = !many;
+    $("#forgotSingle").hidden = many;
+  });
   $("#backBtn").addEventListener("click", () => showPanel("form"));
   $("#resetBtn").addEventListener("click", () => {
     if ($("#resetConfirm").value.trim().toUpperCase() !== "APAGAR") {
@@ -378,11 +398,12 @@
   });
 
   // ---------------- Entrar / sair ----------------
+  const ROLE_LABEL = { admin: "Administração", recepcao: "Recepção", profissional: "Profissional" };
   function fillUser() {
-    const acc = account() || {};
-    const name = acc.name || "Administração";
+    const acc = current || {};
+    const name = acc.name || acc.email || "Administração";
     $("#userName").textContent = name;
-    $("#userEmail").textContent = acc.email || "";
+    $("#userEmail").textContent = ROLE_LABEL[acc.role] || acc.email || "";
     $("#userInitials").textContent = name.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   }
 
@@ -419,6 +440,7 @@
   }
 
   function logout() {
+    current = null;
     store.del(SESSION_KEY, sessionStorage);
     store.del(SESSION_KEY);
     showLogin();
@@ -426,16 +448,44 @@
   $("#logoutBtn").addEventListener("click", logout);
 
   // Usado em Configurações
+  const publicUser = (u) => u && { id: u.id, email: u.email, name: u.name, role: u.role || "admin", proId: u.proId || "" };
+  function saveDB(list) { store.set(AUTH_KEY, { users: list }); }
   window.Auth = {
-    account,
+    account: () => publicUser(current || account()),
+    currentUser: () => publicUser(current) || { role: "admin", name: "Administração" },
+    users: () => users().map(publicUser),
     logout,
-    async changeCredentials({ current, email, name, password }) {
-      const acc = account();
-      if ((await hashPassword(current, acc.salt)) !== acc.hash) return "Senha atual incorreta.";
-      const next = { ...acc, email: email.toLowerCase(), name };
-      if (password) { next.salt = newSalt(); next.hash = await hashPassword(password, next.salt); }
-      store.set(AUTH_KEY, next);
-      startSession(next.email, !!store.get(SESSION_KEY));
+    async saveUser({ id, name, email, role, proId, password }) {
+      const list = users();
+      email = email.toLowerCase();
+      if (list.some((u) => u.email === email && u.id !== id)) return "Já existe um usuário com esse e-mail.";
+      let u = list.find((x) => x.id === id);
+      if (u && u.role === "admin" && role !== "admin" && list.filter((x) => x.role === "admin").length === 1) return "É preciso ter pelo menos um usuário administrador.";
+      if (!u) { if (!password) return "Defina uma senha."; u = { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: new Date().toISOString() }; list.push(u); }
+      Object.assign(u, { name, email, role, proId });
+      if (password) { u.salt = newSalt(); u.hash = await hashPassword(password, u.salt); }
+      saveDB(list);
+      if (current && u.id === current.id) { current = u; fillUser(); }
+      return null;
+    },
+    removeUser(id) {
+      const list = users();
+      const u = list.find((x) => x.id === id);
+      if (u?.role === "admin" && list.filter((x) => x.role === "admin").length === 1) return "É preciso ter pelo menos um usuário administrador.";
+      saveDB(list.filter((x) => x.id !== id));
+      return null;
+    },
+    async changeCredentials({ current: pass, email, name, password }) {
+      const list = users();
+      const u = list.find((x) => x.id === current?.id);
+      if (!u) return "Sessão expirada.";
+      if ((await hashPassword(pass, u.salt)) !== u.hash) return "Senha atual incorreta.";
+      email = email.toLowerCase();
+      if (list.some((x) => x.email === email && x.id !== u.id)) return "Já existe um usuário com esse e-mail.";
+      Object.assign(u, { email, name });
+      if (password) { u.salt = newSalt(); u.hash = await hashPassword(password, u.salt); }
+      saveDB(list);
+      current = u;
       fillUser();
       return null;
     },
@@ -446,6 +496,7 @@
     fillUser();
     document.body.classList.remove("locked");
     $("#auth").hidden = true;
+    route();
   } else {
     showLogin();
   }
