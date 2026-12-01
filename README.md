@@ -1,19 +1,17 @@
-# 🌿 Folha Verde · Salão de Beleza
+# 🌿 Gestão do Salão (uso interno)
 
-Site com tema botânico para salão de beleza, com agendamento online.
-
-## Como usar
+Sistema para organizar o salão: agenda por profissional, estoque, financeiro e relatórios.
 Abra o `index.html` no navegador. Não precisa instalar nada.
 
-## Funcionalidades
-- **Serviços** com filtro por categoria (Cabelo, Unhas, Pele, Rosto)
-- **Equipe** com 6 profissionais e suas especialidades
-- **Agendamento em 4 passos**: serviço → profissional (ou "sem preferência") → data e horário → dados da cliente
-- Horários ocupados são bloqueados automaticamente, considerando a duração de cada serviço
-- **Agenda do salão**: lista os agendamentos mostrando qual profissional atende cada cliente, com filtro por profissional e data, estatísticas e cancelamento
-- Animações: folhas caindo, planta que cresce, revelação ao rolar, contadores
+## Menu
+- **Agenda**: grade de horários do dia com uma coluna por profissional. Clique num horário vazio para agendar e num agendamento para editar ou mudar a situação (Agendado, Confirmado, Concluído, Faltou). Não deixa marcar duas clientes no mesmo horário com a mesma profissional.
+- **Profissionais**: cadastro (nome, função, telefone, % de comissão, ativa/inativa).
+- **Serviços**: lista de serviços com duração e preço (usados para preencher o agendamento).
+- **Estoque**: produtos, quantidade, estoque mínimo com alerta, entradas, uso no salão e vendas.
+- **Financeiro**: entradas e saídas do mês. Atendimentos concluídos entram sozinhos.
+- **Relatórios**: faturamento por profissional, comissões, serviços mais feitos, clientes frequentes, lucro estimado.
+- **Configurações**: nome do salão, horário de funcionamento, intervalo da grade, backup.
 
-## Personalizar
-Edite as listas `PROS`, `SERVICES` e `HOURS` no início do `script.js`.
-
-> Os agendamentos ficam salvos no navegador (localStorage). Para vários computadores compartilharem a mesma agenda, é preciso um back-end/banco de dados.
+## Importante: backup
+Os dados ficam salvos **no navegador do computador onde você usa o sistema**.
+Use *Configurações → Baixar backup* com frequência e guarde o arquivo em local seguro.
