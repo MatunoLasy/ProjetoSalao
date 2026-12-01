@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folha Verde · Salão de Beleza</title>
+  <meta name="description" content="Salão de beleza com agendamento online. Escolha o serviço, a profissional e o horário." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
+</head>
+<body>
+  <!-- Folhas caindo -->
+  <div class="leaves" aria-hidden="true"></div>
+
+  <!-- Navegação -->
+  <header class="nav" id="nav">
+    <a href="#inicio" class="logo">
+      <span class="logo-icon">🌿</span>
+      <span>Folha<strong>Verde</strong></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#servicos">Serviços</a>
+      <a href="#equipe">Equipe</a>
+      <a href="#agendar">Agendar</a>
+      <a href="#agenda">Agenda</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <a href="#agendar" class="btn btn-small nav-cta">Agendar horário</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    <div class="hero-content reveal">
+      <span class="tag">🌱 Beleza natural, cuidado de verdade</span>
+      <h1>Floresça na sua <em>melhor versão</em></h1>
+      <p>Um refúgio verde no meio da cidade. Cabelo, unhas, pele e bem-estar com profissionais que cuidam de você como se cuida de uma planta: com carinho e atenção.</p>
+      <div class="hero-actions">
+        <a href="#agendar" class="btn">Agendar agora</a>
+        <a href="#servicos" class="btn btn-ghost">Ver serviços</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong data-count="1200">0</strong><span>clientes felizes</span></div>
+        <div><strong data-count="6">0</strong><span>profissionais</span></div>
+        <div><strong data-count="12">0</strong><span>anos de cuidado</span></div>
+      </div>
+    </div>
+    <div class="hero-art reveal" aria-hidden="true">
+      <div class="arch">
+        <svg class="plant plant-main" viewBox="0 0 200 260">
+          <path class="stem" d="M100 250 C100 200 100 150 100 60" />
+          <path class="leaf l1" d="M100 200 C60 190 40 160 45 130 C75 135 95 160 100 200Z" />
+          <path class="leaf l2" d="M100 180 C140 170 160 140 155 110 C125 115 105 140 100 180Z" />
+          <path class="leaf l3" d="M100 140 C65 130 50 100 58 75 C85 82 100 105 100 140Z" />
+          <path class="leaf l4" d="M100 120 C135 110 150 82 142 58 C115 65 100 88 100 120Z" />
+          <path class="leaf l5" d="M100 70 C85 50 88 25 100 10 C112 25 115 50 100 70Z" />
+        </svg>
+        <div class="pot"></div>
+      </div>
+      <div class="float-card fc-1">💇‍♀️ Corte & Escova</div>
+      <div class="float-card fc-2">💅 Nail Art</div>
+      <div class="float-card fc-3">✨ Skincare</div>
+    </div>
+    <a href="#servicos" class="scroll-hint" aria-label="Rolar para baixo"><span></span></a>
+  </section>
+
+  <!-- Serviços -->
+  <section class="section" id="servicos">
+    <div class="section-head reveal">
+      <span class="tag">Nossos serviços</span>
+      <h2>Cuidado do topo às <em>raízes</em></h2>
+      <p>Escolha um serviço e agende direto com a profissional ideal.</p>
+    </div>
+    <div class="filters reveal" id="serviceFilters"></div>
+    <div class="services-grid" id="servicesGrid"></div>
+  </section>
+
+  <!-- Equipe -->
+  <section class="section section-alt" id="equipe">
+    <div class="section-head reveal">
+      <span class="tag">Nossa equipe</span>
+      <h2>Mãos que fazem <em>florescer</em></h2>
+      <p>Conheça quem vai cuidar de você.</p>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+  </section>
+
+  <!-- Agendamento -->
+  <section class="section" id="agendar">
+    <div class="section-head reveal">
+      <span class="tag">Agendamento online</span>
+      <h2>Reserve seu <em>momento</em></h2>
+      <p>Em poucos passos você garante seu horário.</p>
+    </div>
+
+    <div class="booking reveal">
+      <ol class="steps" id="steps">
+        <li class="active"><span>1</span>Serviço</li>
+        <li><span>2</span>Profissional</li>
+        <li><span>3</span>Data & hora</li>
+        <li><span>4</span>Seus dados</li>
+      </ol>
+
+      <form id="bookingForm" novalidate>
+        <!-- Passo 1 -->
+        <div class="step-panel active" data-step="1">
+          <h3>Qual serviço você deseja?</h3>
+          <div class="option-grid" id="stepServices"></div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="step-panel" data-step="2">
+          <h3>Com quem você quer ser atendida?</h3>
+          <div class="option-grid" id="stepPros"></div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="step-panel" data-step="3">
+          <h3>Escolha o dia e o horário</h3>
+          <div class="date-strip-wrap">
+            <button type="button" class="strip-nav" id="datePrev" aria-label="Dias anteriores">‹</button>
+            <div class="date-strip" id="dateStrip"></div>
+            <button type="button" class="strip-nav" id="dateNext" aria-label="Próximos dias">›</button>
+          </div>
+          <div class="slots" id="slots"></div>
+          <p class="hint" id="slotsHint"></p>
+        </div>
+
+        <!-- Passo 4 -->
+        <div class="step-panel" data-step="4">
+          <h3>Quase lá! Seus dados</h3>
+          <div class="form-grid">
+            <label class="field">
+              <input type="text" id="clientName" placeholder=" " required />
+              <span>Nome completo</span>
+            </label>
+            <label class="field">
+              <input type="tel" id="clientPhone" placeholder=" " required />
+              <span>WhatsApp</span>
+            </label>
+            <label class="field field-full">
+              <textarea id="clientNotes" rows="3" placeholder=" "></textarea>
+              <span>Observações (opcional)</span>
+            </label>
+          </div>
+          <div class="summary" id="summary"></div>
+        </div>
+
+        <div class="booking-actions">
+          <button type="button" class="btn btn-ghost" id="prevBtn">Voltar</button>
+          <button type="button" class="btn" id="nextBtn">Continuar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Agenda -->
+  <section class="section section-alt" id="agenda">
+    <div class="section-head reveal">
+      <span class="tag">Agenda do salão</span>
+      <h2>Quem atende <em>quem</em></h2>
+      <p>Veja todos os agendamentos e com qual profissional cada cliente está marcada.</p>
+    </div>
+
+    <div class="agenda reveal">
+      <div class="agenda-toolbar">
+        <div class="pro-tabs" id="proTabs"></div>
+        <div class="agenda-controls">
+          <input type="date" id="agendaDate" aria-label="Filtrar por data" />
+          <button class="btn btn-small btn-ghost" id="agendaAll">Todas as datas</button>
+        </div>
+      </div>
+      <div class="agenda-stats" id="agendaStats"></div>
+      <div class="agenda-list" id="agendaList"></div>
+    </div>
+  </section>
+
+  <!-- Depoimentos -->
+  <section class="section" id="depoimentos">
+    <div class="section-head reveal">
+      <span class="tag">Depoimentos</span>
+      <h2>O que dizem nossas <em>clientes</em></h2>
+    </div>
+    <div class="testimonials reveal" id="testimonials">
+      <blockquote class="testimonial active">
+        <p>“Ambiente lindo, cheio de plantas, parece um spa. A Marina fez minhas luzes e ficou perfeito!”</p>
+        <cite>— Juliana R.</cite>
+      </blockquote>
+      <blockquote class="testimonial">
+        <p>“Agendei pelo site em 1 minuto e já sabia exatamente com quem seria atendida. Amei!”</p>
+        <cite>— Camila S.</cite>
+      </blockquote>
+      <blockquote class="testimonial">
+        <p>“A limpeza de pele com a Helena é maravilhosa. Saio renovada toda vez.”</p>
+        <cite>— Patrícia M.</cite>
+      </blockquote>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- Contato -->
+  <footer class="footer" id="contato">
+    <div class="footer-wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,64 C240,120 480,0 720,48 C960,96 1200,16 1440,64 L1440,120 L0,120Z"/></svg>
+    </div>
+    <div class="footer-inner">
+      <div>
+        <a href="#inicio" class="logo logo-light"><span class="logo-icon">🌿</span><span>Folha<strong>Verde</strong></span></a>
+        <p>Beleza natural, cuidado de verdade.</p>
+      </div>
+      <div>
+        <h4>Endereço</h4>
+        <p>Rua das Palmeiras, 123<br />Jardim Botânico</p>
+      </div>
+      <div>
+        <h4>Horário</h4>
+        <p>Ter a Sex · 9h às 19h<br />Sábado · 9h às 17h</p>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <p>(11) 99999-0000<br />@folhaverde.salao</p>
+      </div>
+    </div>
+    <p class="copy">© <span id="year"></span> Folha Verde · Feito com 💚</p>
+  </footer>
+
+  <!-- Modal de confirmação -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="sprout" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <path class="sp-stem" d="M50 90 L50 45" />
+          <path class="sp-leaf sp-left" d="M50 55 C35 55 25 45 25 32 C40 32 50 42 50 55Z" />
+          <path class="sp-leaf sp-right" d="M50 48 C65 48 75 38 75 25 C60 25 50 35 50 48Z" />
+        </svg>
+      </div>
+      <h3>Agendamento confirmado!</h3>
+      <div id="modalBody"></div>
+      <button class="btn" id="modalClose">Perfeito 🌿</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
