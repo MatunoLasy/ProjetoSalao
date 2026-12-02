@@ -120,7 +120,26 @@ function openNewComanda() {
   });
 }
 
-// ---------------- Editor da comanda ----------------
+// ---------------- Editor da comanda (edição direto na linha) ----------------
+const canEditClosed = () => isAdmin() || currentUser().role === "recepcao";
+
+function itemOptions(c, kind, current) {
+  const cl = clientById(c.clientId);
+  if (kind === "servico") return S.services.map((s) => ({ value: s.id, label: s.name }));
+  if (kind === "produto") return S.products.map((p) => ({ value: p.id, label: `${p.name} (${num(p.qty)} em estoque)` }));
+  if (kind === "pacote_venda") return S.packages.map((p) => ({ value: p.id, label: p.name }));
+  if (kind === "pacote_uso") return S.clientPackages.filter((p) => p.clientId === cl?.id && (p.used < p.total || p.id === current)).map((p) => ({ value: p.id, label: `${p.name} (${p.total - p.used} restantes)` }));
+  return [];
+}
+function refInfo(kind, refId) {
+  if (kind === "servico") { const s = serviceById(refId); return { name: s?.name, price: s?.price ?? 0, obj: s, icon: scissorsIcon }; }
+  if (kind === "produto") { const p = productById(refId); return { name: p?.name, price: p?.price || p?.cost || 0, obj: p, icon: bottleIcon }; }
+  if (kind === "pacote_venda") { const p = packageById(refId); return { name: p?.name, price: p?.price ?? 0, obj: p, icon: giftIcon }; }
+  const cp = S.clientPackages.find((x) => x.id === refId);
+  return { name: cp ? `${cp.name} · sessão` : "Sessão de pacote", price: 0, obj: packageById(cp?.packageId), icon: giftIcon };
+}
+function lastProFor(c) { return c.items.slice(-1)[0]?.proId || S.appts.find((a) => a.comandaId === c.id)?.proId || activePros()[0]?.id || ""; }
+
 function renderComandaEditor(view, c) {
   const editable = c.status === "aberta";
   const cl = clientById(c.clientId);
@@ -128,35 +147,53 @@ function renderComandaEditor(view, c) {
   const loyalty = S.settings.loyalty;
   const pkgs = cl ? S.clientPackages.filter((p) => p.clientId === cl.id && p.used < p.total && (!p.expires || p.expires >= todayISO())) : [];
   const methods = [...PAYMENTS, ...(cl ? [PAY_FIADO] : []), ...(cl && Number(cl.credit) > 0 ? [PAY_CREDIT] : [])];
+  const pros = S.pros.filter((p) => p.active || c.items.some((i) => i.proId === p.id || i.proId2 === p.id));
+  const proSel = (val, field, allowEmpty) => `<select data-f="${field}" ${editable ? "" : "disabled"}>${allowEmpty ? `<option value="">— assistente —</option>` : ""}${pros.map((p) => `<option value="${p.id}" ${p.id === val ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`;
 
   topAction(`<button class="btn btn-light">← Comandas</button>`, () => go("comandas"));
+  if (cl) topAction(`<button class="btn btn-light">Ficha da cliente</button>`, () => go("clientes", cl.id));
   if (c.status === "fechada") topAction(`<button class="btn btn-light">🖨 Recibo</button>`, () => printReceipt(c));
+
+  const rows = c.items.map((i) => {
+    const info = refInfo(i.kind, i.refId);
+    const opts = itemOptions(c, i.kind, i.refId);
+    const total = i.qty * i.unitPrice - (Number(i.discount) || 0);
+    return `<tr data-item="${i.id}" class="item-row">
+      <td class="it-name">${thumbHTML(info.obj, info.icon)}
+        <div><span class="kind kind-${i.kind}">${ITEM_KINDS[i.kind]}</span>
+        ${editable ? `<select data-f="refId">${opts.map((o) => `<option value="${o.value}" ${o.value === i.refId ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>` : `<b>${esc(i.name)}</b>`}</div></td>
+      <td class="it-pro">${editable ? proSel(i.proId, "proId") : esc(proName(i.proId))}
+        ${i.kind === "servico" || i.kind === "pacote_uso" ? (editable ? proSel(i.proId2, "proId2", true) : i.proId2 ? `<small class="muted">+ ${esc(proName(i.proId2))}</small>` : "") : ""}</td>
+      <td class="num">${editable && i.kind !== "pacote_venda" ? `<input type="number" data-f="qty" min="1" step="1" value="${i.qty}" class="in-qty" />` : num(i.qty)}</td>
+      <td class="num">${editable && i.kind !== "pacote_uso" ? `<input type="number" data-f="unitPrice" min="0" step="0.01" value="${i.unitPrice}" class="in-money" />` : money(i.unitPrice)}</td>
+      <td class="num">${editable && i.kind !== "pacote_uso" ? `<input type="number" data-f="discount" min="0" step="0.01" value="${Number(i.discount) || ""}" placeholder="0" class="in-money" />` : Number(i.discount) ? "− " + money(i.discount) : "—"}</td>
+      <td class="num"><b>${money(total)}</b>${!editable && i.commission ? `<small class="com-line">💚 ${money(i.commission)}</small>` : ""}</td>
+      <td class="actions">${editable ? `<button class="icon-btn sm" data-del-item="${i.id}" title="Remover item" aria-label="Remover item">×</button>` : ""}</td>
+    </tr>`;
+  }).join("");
 
   view.innerHTML = `
     <div class="cmd-editor">
       <div class="card card-pad">
         <div class="cmd-head">
-          <div><h2>Comanda #${c.number}</h2><span class="muted">Aberta em ${fmtDateTime(c.openedAt)}${c.closedAt ? ` · fechada em ${fmtDateTime(c.closedAt)}` : ""}</span></div>
-          <span class="pill ${c.status === "aberta" ? "pill-amber" : c.status === "fechada" ? "pill-green" : "pill-gray"}">${{ aberta: "Aberta", fechada: "Fechada ✓", cancelada: "Cancelada" }[c.status]}</span>
+          <div><h2>Comanda #${c.number}</h2>
+            <span class="muted">Aberta em ${fmtDateTime(c.openedAt)}${c.closedAt ? ` · fechada em ${fmtDateTime(c.closedAt)}` : ""}${c.editedAt ? ` · editada em ${fmtDateTime(c.editedAt)}` : ""}</span></div>
+          <div class="cmd-head-right">
+            ${editable ? `<label class="muted">Data <input type="date" id="cmdDate" value="${c.date}" class="input" /></label>` : `<span class="muted">${fmtDate(c.date)}</span>`}
+            <span class="pill ${c.status === "aberta" ? "pill-amber" : c.status === "fechada" ? "pill-green" : "pill-gray"}">${{ aberta: "Aberta", fechada: "Fechada ✓", cancelada: "Cancelada" }[c.status]}</span>
+          </div>
         </div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Item</th><th>Profissional</th><th class="num">Qtd</th><th class="num">Valor</th><th class="num">Desc.</th><th class="num">Total</th><th></th></tr></thead>
-          <tbody>${c.items.map((i) => `<tr>
-            <td><span class="kind kind-${i.kind}">${ITEM_KINDS[i.kind]}</span> <b>${esc(i.name)}</b></td>
-            <td>${esc(proName(i.proId))}${i.proId2 ? ` + ${esc(proName(i.proId2))}` : ""}</td>
-            <td class="num">${num(i.qty)}</td>
-            <td class="num">${money(i.unitPrice)}</td>
-            <td class="num">${Number(i.discount) ? "− " + money(i.discount) : "—"}</td>
-            <td class="num"><b>${money(i.qty * i.unitPrice - (Number(i.discount) || 0))}</b></td>
-            <td class="actions">${editable ? `<button class="icon-btn sm" data-edit-item="${i.id}" title="Editar item" aria-label="Editar item">✎</button>` : c.status === "fechada" && i.commission ? `<span class="muted" title="Comissão">💚 ${money(i.commission)}</span>` : ""}</td>
-          </tr>`).join("") || `<tr><td colspan="7" class="empty">Nenhum item ainda. Adicione serviços ou produtos abaixo.</td></tr>`}</tbody>
+        <div class="table-wrap"><table class="cmd-table">
+          <thead><tr><th>Procedimento / produto</th><th>Profissional</th><th class="num">Qtd</th><th class="num">Valor</th><th class="num">Desconto</th><th class="num">Total</th><th></th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="7" class="empty">Nenhum item ainda. Adicione procedimentos ou produtos abaixo.</td></tr>`}</tbody>
+          ${c.items.length ? `<tfoot><tr><td colspan="5">Subtotal</td><td class="num"><b>${money(t.subtotal)}</b></td><td></td></tr></tfoot>` : ""}
         </table></div>
         ${editable ? `<div class="cmd-add">
-          <button class="btn btn-light" data-add="servico">✂️ Serviço</button>
-          <button class="btn btn-light" data-add="produto">🧴 Produto</button>
-          ${pkgs.length ? `<button class="btn btn-light" data-add="pacote_uso">🎁 Usar pacote (${pkgs.length})</button>` : ""}
-          ${S.packages.length && cl ? `<button class="btn btn-light" data-add="pacote_venda">🛍 Vender pacote</button>` : ""}
-        </div>` : ""}
+          <button class="btn btn-light" data-add="servico">${scissorsIcon} Procedimento</button>
+          <button class="btn btn-light" data-add="produto" ${S.products.length ? "" : "disabled title='Cadastre produtos no Estoque'"}>${bottleIcon} Produto</button>
+          ${pkgs.length ? `<button class="btn btn-light" data-add="pacote_uso">${giftIcon} Usar pacote (${pkgs.length})</button>` : ""}
+          ${S.packages.length && cl ? `<button class="btn btn-light" data-add="pacote_venda">${giftIcon} Vender pacote</button>` : ""}
+        </div>` : c.status === "fechada" && canEditClosed() ? `<div class="info-box" style="margin-top:1rem">Para trocar procedimentos, produtos, profissionais ou valores, clique em <b>Editar comanda</b>. Os lançamentos, o estoque e as comissões são refeitos ao fechar de novo.</div>` : ""}
         <div class="field full" style="margin-top:1rem"><label>Observações da comanda</label>
           <textarea id="cmdNotes" rows="2" ${editable ? "" : "disabled"}>${esc(c.notes)}</textarea></div>
       </div>
@@ -164,15 +201,14 @@ function renderComandaEditor(view, c) {
       <div class="cmd-side">
         <div class="card card-pad">
           <h3>Cliente</h3>
-          ${cl ? `<div class="client-mini">
-              <span class="avatar-sm">${esc(initials(cl.name))}</span>
+          ${cl ? `<div class="client-mini">${avatarHTML(cl)}
               <div><a class="link" href="#clientes/${cl.id}"><b>${esc(cl.name)}</b></a><small class="muted">${esc(cl.phone) || "sem telefone"}</small></div>
             </div>
             <div class="mini-stats">
               ${clientDebt(cl.id) > 0 ? `<span class="pill pill-red">Débito ${money(clientDebt(cl.id))}</span>` : ""}
               ${Number(cl.credit) > 0 ? `<span class="pill pill-blue">Crédito ${money(cl.credit)}</span>` : ""}
               ${loyalty.enabled ? `<span class="pill pill-green">🌿 ${num(cl.points, 0)} pontos</span>` : ""}
-              ${pkgs.length ? `<span class="pill pill-amber">🎁 ${pkgs.length} pacote(s)</span>` : ""}
+              ${pkgs.length ? `<span class="pill pill-amber">${pkgs.length} pacote(s)</span>` : ""}
             </div>` : `<p class="muted">Cliente avulsa (sem cadastro)</p>`}
           ${editable ? `<button class="btn btn-light btn-sm" id="changeClient" style="margin-top:.6rem">Trocar cliente</button>` : ""}
         </div>
@@ -186,7 +222,8 @@ function renderComandaEditor(view, c) {
             ${loyalty.enabled && cl ? `<div><span>Pontos ${editable ? `<span class="inline-inputs"><input type="number" id="cmdPoints" min="0" max="${num(cl.points, 0)}" step="1" value="${Number(c.pointsUsed) || ""}" placeholder="0"/></span>` : `(${c.pointsUsed || 0})`}</span><b>− ${money(t.pointsValue)}</b></div>` : ""}
             <div class="total-line"><span>Total</span><b>${money(t.total)}</b></div>
           </div>
-          <div class="pays">${c.payments.map((p, i) => `<div class="pay"><span>${esc(p.method)}</span><b>${money(p.value)}</b>${editable ? `<button class="icon-btn sm" data-delpay="${i}" aria-label="Remover">×</button>` : ""}</div>`).join("")}</div>
+          <div class="pays">${c.payments.map((p, i) => `<div class="pay"><span>${esc(p.method)}</span>
+            ${editable ? `<input type="number" class="pay-edit" data-payedit="${i}" min="0" step="0.01" value="${p.value}" /><button class="icon-btn sm" data-delpay="${i}" aria-label="Remover">×</button>` : `<b>${money(p.value)}</b>`}</div>`).join("")}</div>
           ${editable ? `<div class="add-pay">
             <select id="payMethod">${methods.map((m) => `<option>${m}</option>`).join("")}</select>
             <input type="number" id="payValue" min="0" step="0.01" value="${t.remaining > 0 ? t.remaining.toFixed(2) : ""}" />
@@ -197,7 +234,7 @@ function renderComandaEditor(view, c) {
           </div>
           ${editable ? `<button class="btn btn-big" id="closeCmd" ${c.items.length ? "" : "disabled"}>✓ Fechar comanda</button>
             <button class="btn btn-danger btn-sm" id="cancelCmd" style="margin-top:.5rem;width:100%">Cancelar comanda</button>`
-          : c.status === "fechada" && isAdmin() ? `<button class="btn btn-light" id="reopenCmd" style="width:100%">Reabrir comanda (estornar)</button>
+          : c.status === "fechada" && canEditClosed() ? `<button class="btn btn-big" id="reopenCmd">✎ Editar comanda</button>
             ${c.pointsEarned ? `<p class="muted" style="font-size:.78rem;margin-top:.5rem">Cliente ganhou ${c.pointsEarned} pontos nesta comanda.</p>` : ""}` : ""}
         </div>
       </div>
@@ -205,13 +242,58 @@ function renderComandaEditor(view, c) {
 
   if (!editable) {
     $("#reopenCmd")?.addEventListener("click", () => {
-      if (!confirm("Reabrir esta comanda? Os lançamentos financeiros, estoque, pacotes e pontos serão estornados.")) return;
-      revertComanda(c); c.status = "aberta"; c.closedAt = null; persist(); render(); toast("Comanda reaberta");
+      if (!confirm("Editar esta comanda? Ela volta a ficar aberta: os lançamentos, o estoque, os pacotes, os pontos e as comissões desta comanda são desfeitos e refeitos quando você fechar de novo.")) return;
+      revertComanda(c); c.status = "aberta"; c.closedAt = null; c.editedAt = Date.now(); persist(); render(); toast("Comanda aberta para edição ✎");
     });
     return;
   }
 
   const save = () => { persist(); render(); };
+  // edição direto na linha
+  $(".cmd-table tbody").addEventListener("change", (e) => {
+    const row = e.target.closest("[data-item]");
+    const f = e.target.dataset.f;
+    if (!row || !f) return;
+    const i = c.items.find((x) => x.id === row.dataset.item);
+    const v = e.target.value;
+    if (f === "refId") {
+      i.refId = v;
+      const info = refInfo(i.kind, v);
+      i.name = info.name || i.name;
+      if (i.kind !== "pacote_uso") i.unitPrice = Number(info.price) || 0;
+    } else if (f === "qty") i.qty = Math.max(1, Math.round(Number(v) || 1));
+    else if (f === "unitPrice") i.unitPrice = round2(Math.max(0, Number(v) || 0));
+    else if (f === "discount") i.discount = round2(Math.min(Math.max(0, Number(v) || 0), i.qty * i.unitPrice));
+    else if (f === "proId") i.proId = v;
+    else if (f === "proId2") i.proId2 = v === i.proId ? "" : v;
+    if (i.kind === "pacote_uso") {
+      const cp = S.clientPackages.find((x) => x.id === i.refId);
+      const used = sum(c.items.filter((x) => x.kind === "pacote_uso" && x.refId === i.refId), (x) => x.qty);
+      if (cp && cp.used + used > cp.total) { i.qty = Math.max(1, cp.total - cp.used - (used - i.qty)); toast("Sessões insuficientes no pacote"); }
+    }
+    save();
+  });
+  view.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.delpay !== undefined) { c.payments.splice(Number(b.dataset.delpay), 1); save(); }
+    if (b.dataset.delItem) {
+      const item = c.items.find((i) => i.id === b.dataset.delItem);
+      c.items = c.items.filter((i) => i !== item);
+      if (item?.apptId) { const a = S.appts.find((x) => x.id === item.apptId); if (a) a.comandaId = ""; }
+      save();
+    }
+    if (b.dataset.add) {
+      const kind = b.dataset.add;
+      const opts = itemOptions(c, kind);
+      if (!opts.length) return toast("Nada disponível para adicionar");
+      const info = refInfo(kind, opts[0].value);
+      c.items.push({ id: uid(), kind, refId: opts[0].value, name: info.name, proId: lastProFor(c), proId2: "", qty: 1, unitPrice: kind === "pacote_uso" ? 0 : Number(info.price) || 0, discount: 0 });
+      save();
+      setTimeout(() => $(".cmd-table tbody tr:last-child [data-f=refId]")?.focus(), 30);
+    }
+  });
+  $("#cmdDate").addEventListener("change", (e) => { if (e.target.value) { c.date = e.target.value; persist(); } });
   $("#cmdNotes").addEventListener("change", (e) => { c.notes = e.target.value; persist(); });
   $("#cmdDisc").addEventListener("change", (e) => { c.discount = Number(e.target.value) || 0; save(); });
   $("#cmdDiscType").addEventListener("change", (e) => { c.discountType = e.target.value; save(); });
@@ -222,19 +304,17 @@ function renderComandaEditor(view, c) {
     c.pointsUsed = Math.min(p, maxBy);
     save();
   });
+  $$("[data-payedit]", view).forEach((inp) => inp.addEventListener("change", () => {
+    const v = round2(inp.value);
+    if (v > 0) c.payments[Number(inp.dataset.payedit)].value = v; else c.payments.splice(Number(inp.dataset.payedit), 1);
+    save();
+  }));
   $("#addPay").addEventListener("click", () => {
     const method = $("#payMethod").value, value = round2($("#payValue").value);
     if (!(value > 0)) return toast("Informe o valor");
     if (method === PAY_CREDIT && value > Number(cl.credit) + 0.001) return toast(`Crédito disponível: ${money(cl.credit)}`);
     c.payments.push({ method, value });
     save();
-  });
-  view.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    if (b.dataset.delpay !== undefined) { c.payments.splice(Number(b.dataset.delpay), 1); save(); }
-    if (b.dataset.add) openComandaItem(c, { kind: b.dataset.add });
-    if (b.dataset.editItem) openComandaItem(c, c.items.find((i) => i.id === b.dataset.editItem));
   });
   $("#changeClient").addEventListener("click", () => openForm({
     title: "Trocar cliente", values: { client: cl?.name || "" },
@@ -243,6 +323,7 @@ function renderComandaEditor(view, c) {
       const nc = v.client ? findOrCreateClient(v.client) : null;
       c.clientId = nc?.id || ""; c.clientName = nc?.name || "Cliente avulsa";
       c.payments = c.payments.filter((p) => nc || (p.method !== PAY_FIADO && p.method !== PAY_CREDIT));
+      c.items = c.items.filter((i) => i.kind !== "pacote_uso" || S.clientPackages.find((x) => x.id === i.refId)?.clientId === c.clientId);
       c.pointsUsed = 0;
       save();
     },
@@ -258,59 +339,6 @@ function renderComandaEditor(view, c) {
     if (err) return toast(err);
     persist(); render();
     toast(`Comanda #${c.number} fechada ✓`);
-  });
-}
-
-function openComandaItem(c, item) {
-  const editing = !!item.id;
-  const kind = item.kind;
-  const cl = clientById(c.clientId);
-  const prosOpts = activePros().map((p) => ({ value: p.id, label: p.name }));
-  let refOptions = [];
-  if (kind === "servico") refOptions = S.services.map((s) => ({ value: s.id, label: `${s.name} · ${money(s.price)}` }));
-  if (kind === "produto") refOptions = S.products.map((p) => ({ value: p.id, label: `${p.name} · ${money(p.price || p.cost)} (estoque: ${num(p.qty)})` }));
-  if (kind === "pacote_venda") refOptions = S.packages.map((p) => ({ value: p.id, label: `${p.name} · ${money(p.price)}` }));
-  if (kind === "pacote_uso") refOptions = S.clientPackages.filter((p) => p.clientId === cl?.id && (p.used < p.total || p.id === item.refId)).map((p) => ({ value: p.id, label: `${p.name} (${p.total - p.used} restantes)` }));
-  if (!refOptions.length) return toast(kind === "produto" ? "Cadastre produtos no Estoque primeiro" : "Nada disponível para adicionar");
-
-  const priceFor = (ref) => {
-    if (kind === "servico") return serviceById(ref)?.price ?? 0;
-    if (kind === "produto") { const p = productById(ref); return p?.price || p?.cost || 0; }
-    if (kind === "pacote_venda") return packageById(ref)?.price ?? 0;
-    return 0;
-  };
-  const first = item.refId || refOptions[0].value;
-  openForm({
-    title: `${editing ? "Editar" : "Adicionar"} · ${ITEM_KINDS[kind]}`,
-    values: { refId: first, proId: item.proId || prosOpts[0]?.value, proId2: item.proId2 || "", qty: item.qty || 1, unitPrice: item.unitPrice ?? priceFor(first), discount: item.discount || "" },
-    fields: [
-      { name: "refId", label: ITEM_KINDS[kind], type: "select", full: true, options: refOptions },
-      { name: "proId", label: kind === "produto" ? "Vendido por" : "Profissional", type: "select", options: prosOpts },
-      { name: "proId2", label: "Dividir com (opcional)", type: "select", options: [{ value: "", label: "— ninguém —" }, ...prosOpts], hidden: kind === "produto", hint: "A comissão é dividida meio a meio" },
-      { name: "qty", label: "Quantidade", type: "number", min: 1, step: "1", hidden: kind === "pacote_venda" },
-      { name: "unitPrice", label: "Valor unitário (R$)", type: "number", step: "0.01", min: 0, hidden: kind === "pacote_uso" },
-      { name: "discount", label: "Desconto no item (R$)", type: "number", step: "0.01", min: 0, hidden: kind === "pacote_uso" },
-    ],
-    onChange(name, v) { if (name === "refId") setValue("unitPrice", priceFor(v.refId)); },
-    onSave(v) {
-      const qty = Math.max(1, Number(v.qty) || 1);
-      if (kind === "pacote_uso") {
-        const cp = S.clientPackages.find((p) => p.id === v.refId);
-        const already = sum(c.items.filter((i) => i.kind === "pacote_uso" && i.refId === v.refId && i.id !== item.id), (i) => i.qty);
-        if (cp.used + already + qty > cp.total) { toast("Sessões insuficientes no pacote"); return false; }
-      }
-      const name = refOptions.find((o) => o.value === v.refId)?.label.split(" · ")[0].split(" (")[0];
-      const data = { kind, refId: v.refId, name: kind === "pacote_uso" ? `${name} · sessão` : name, proId: v.proId, proId2: kind === "produto" ? "" : v.proId2,
-        qty: kind === "pacote_venda" ? 1 : qty, unitPrice: kind === "pacote_uso" ? 0 : Number(v.unitPrice) || 0, discount: Number(v.discount) || 0 };
-      if (editing) Object.assign(item, data); else c.items.push({ id: uid(), ...data });
-      persist(); render();
-    },
-    onDelete: editing ? () => {
-      c.items = c.items.filter((i) => i.id !== item.id);
-      if (item.apptId) { const a = S.appts.find((x) => x.id === item.apptId); if (a) a.comandaId = ""; }
-      persist(); render();
-    } : null,
-    deleteLabel: "Remover item",
   });
 }
 
@@ -400,7 +428,6 @@ function closeComanda(c) {
   c.change = round2(-t.remaining);
   c.status = "fechada";
   c.closedAt = Date.now();
-  c.date = todayISO();
   return null;
 }
 

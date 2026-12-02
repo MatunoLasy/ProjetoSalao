@@ -1,4 +1,4 @@
-# 🌿 Folha Verde · Sistema para salões de beleza
+# 🌿 LUMA · Sistema para salões de beleza
 
 ## Páginas
 - **`index.html`**: site de apresentação, com animações na rolagem, recursos, funcionalidades, como funciona, **plano (R$ 110/mês)** e dúvidas.
@@ -31,6 +31,18 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 
 **Cadastros**
 - Profissionais, serviços, **usuários com permissões** (Administração, Recepção, Profissional) e configurações.
+
+**Fotos**
+- Clientes, profissionais, usuários, produtos, serviços e pacotes podem ter foto: **tirar agora** (câmera) ou **escolher da galeria**. As fotos são reduzidas automaticamente para ocupar pouco espaço.
+
+**Comanda (edição completa)**
+- Abre pela agenda, pela lista de comandas ou pela **ficha da cliente** (botão "Nova comanda" e lista de comandas).
+- Procedimento, produto, profissional, assistente, quantidade, valor e desconto são editados **direto na linha**.
+- Comanda fechada pode ser **editada**: tudo (financeiro, estoque, comissões, pontos) é desfeito e refeito ao fechar de novo.
+
+**WhatsApp**
+- **WhatsApp do aparelho**: abre o WhatsApp com a mensagem pronta.
+- **API oficial do WhatsApp (Meta Cloud API)**: em *Lembretes & WhatsApp → Conectar WhatsApp*, informe o ID do número, o token e os nomes dos modelos aprovados. As mensagens saem direto, e os lembretes de amanhã podem ser enviados sozinhos (1× por dia, quando o sistema é aberto). O token fica só no aparelho e não vai no backup.
 
 ## Estrutura
 - `index.html`, `landing.css`, `js/landing.js`: site de apresentação

@@ -66,7 +66,7 @@ function renderAgenda(view) {
 
   let cells = `<div class="g-head g-corner" style="grid-row:1;grid-column:1">Hora</div>`;
   pros.forEach((p, c) => {
-    cells += `<div class="g-head" style="grid-row:1;grid-column:${c + 2}">${esc(p.name)}${counts[p.id] ? `<small>${counts[p.id]}</small>` : ""}</div>`;
+    cells += `<div class="g-head" style="grid-row:1;grid-column:${c + 2}">${avatarHTML(p, "avatar-xs")}${esc(p.name)}${counts[p.id] ? `<small>${counts[p.id]}</small>` : ""}</div>`;
   });
   slots.forEach((m, r) => {
     const past = isPastDay || (isToday && m + step <= nowMin);

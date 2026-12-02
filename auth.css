@@ -134,3 +134,7 @@ body.entering .app { animation: appIn 1s cubic-bezier(.22, 1, .36, 1) both; }
   .mote, .drift, .butterfly { display: none; }
 }
 .sidebar-user + .sidebar-plant { margin-top: 0; }
+
+.auth-brand { letter-spacing: .4em !important; font-weight: 700; font-size: 1.15rem !important; color: var(--g700, #2d6a4f) !important; margin-bottom: .2rem !important; }
+.auth-salon { color: #66756b; font-size: .82rem; margin-bottom: 1rem; min-height: .2rem; }
+.brand small .luma { letter-spacing: .18em; color: #b7e4c7; font-weight: 600; }

@@ -88,7 +88,7 @@ function fillTemplate(tpl, vars) {
 // ---------------- Estado ----------------
 function defaultSettings() {
   return {
-    salonName: "Folha Verde", open: "08:00", close: "20:00", step: 30,
+    salonName: "Meu Salão", open: "08:00", close: "20:00", step: 30,
     loyalty: { enabled: true, pointsPerReal: 1, realPerPoint: 0.05 },
     fees: { "Cartão de débito": 1.5, "Cartão de crédito": 3.5 },
     commissionAfterFees: false,
@@ -120,6 +120,7 @@ function migrate(s) {
   const d = defaultState();
   s = { ...d, ...s };
   s.settings = { ...defaultSettings(), ...s.settings };
+  if (s.settings.salonName === "Folha Verde") s.settings.salonName = "Meu Salão"; // nome provisório antigo
   s.settings.loyalty = { ...defaultSettings().loyalty, ...s.settings.loyalty };
   s.settings.fees = { ...defaultSettings().fees, ...s.settings.fees };
   s.settings.templates = { ...DEFAULT_TEMPLATES, ...s.settings.templates };
@@ -189,7 +190,7 @@ const myProId = () => (currentUser().role === "profissional" ? currentUser().pro
 
 function updateChrome() {
   $("#brandName").textContent = S.settings.salonName || "Meu Salão";
-  document.title = `${S.settings.salonName || "Salão"} · Gestão`;
+  document.title = `${S.settings.salonName || "Salão"} · LUMA`;
   const badge = (id, n) => { const b = $(id); if (b) { b.hidden = !n; b.textContent = n; } };
   badge("#stockBadge", lowStock().length);
   badge("#comandaBadge", S.comandas.filter((c) => c.status === "aberta").length);
@@ -210,6 +211,7 @@ let modalCfg = null;
 function fieldHTML(f, v) {
   const val = v ?? f.default ?? "";
   if (f.type === "html") return `<div class="field ${f.full !== false ? "full" : ""}">${f.html}</div>`;
+  if (f.type === "photo") return photoFieldHTML(f, val);
   const req = f.required ? " *" : "";
   let input = "";
   const opts = typeof f.options === "function" ? f.options() : f.options || [];
@@ -402,3 +404,118 @@ function emptyHTML(icon, text) { return `<div class="card empty"><span>${icon}</
 function tabsHTML(id, tabs, active) {
   return `<div class="seg" id="${id}">${tabs.map(([v, l]) => `<button data-v="${v}" class="${active === v ? "active" : ""}">${l}</button>`).join("")}</div>`;
 }
+
+
+// =========================================================
+// FOTOS (clientes, profissionais, usuários, produtos, serviços, pacotes)
+// =========================================================
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const safePhoto = (src) => (typeof src === "string" && PHOTO_RE.test(src) ? src : "");
+const giftIcon = `<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>`;
+const scissorsIcon = `<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/></svg>`;
+const bottleIcon = `<svg viewBox="0 0 24 24"><path d="M10 2h4v4l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/></svg>`;
+const camIcon = `<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+const galIcon = `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>`;
+
+function avatarHTML(o, cls = "avatar-sm") {
+  const src = safePhoto(o?.photo);
+  return src ? `<span class="${cls} photo"><img src="${src}" alt="" loading="lazy" /></span>` : `<span class="${cls}">${esc(initials(o?.name || o?.email || "?"))}</span>`;
+}
+function thumbHTML(o, icon, cls = "thumb") {
+  const src = safePhoto(o?.photo);
+  return src ? `<span class="${cls} photo"><img src="${src}" alt="" loading="lazy" /></span>` : `<span class="${cls} ph">${icon}</span>`;
+}
+
+function photoFieldHTML(f, val) {
+  const src = safePhoto(val);
+  const fallback = f.fallback ? f.fallback() : "";
+  return `<div class="field full photo-field" data-field="${f.name}" data-photo="${f.name}">
+    <input type="hidden" name="${f.name}" value="${esc(src)}" />
+    <div class="photo-preview ${f.round === false ? "square" : ""}">${src ? `<img src="${src}" alt="" />` : `<span>${fallback}</span>`}</div>
+    <div class="photo-side">
+      <label>${f.label}</label>
+      <div class="photo-btns">
+        <button type="button" class="btn btn-light btn-sm" data-photo-cam>${camIcon} Tirar foto</button>
+        <button type="button" class="btn btn-light btn-sm" data-photo-pick>${galIcon} Escolher da galeria</button>
+        <button type="button" class="btn btn-danger btn-sm" data-photo-del ${src ? "" : "hidden"}>Remover</button>
+      </div>
+      <input type="file" accept="image/*" capture="user" hidden data-cam-input />
+      <input type="file" accept="image/*" hidden data-pick-input />
+    </div>
+  </div>`;
+}
+
+// Recorta no centro (quadrado) e reduz para guardar leve no navegador
+function imageToPhoto(source, w, h, max = 240) {
+  const side = Math.min(w, h);
+  const c = document.createElement("canvas");
+  c.width = c.height = Math.min(max, side);
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, (w - side) / 2, (h - side) / 2, side, side, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.78);
+}
+function fileToPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) return reject(new Error("tipo"));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { try { resolve(imageToPhoto(img, img.naturalWidth, img.naturalHeight)); } catch (e) { reject(e); } URL.revokeObjectURL(url); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("imagem")); };
+    img.src = url;
+  });
+}
+function setPhoto(box, src) {
+  const name = box.dataset.photo;
+  $(`[name="${name}"]`, box).value = src || "";
+  const f = modalCfg?.fields.find((x) => x.name === name);
+  $(".photo-preview", box).innerHTML = src ? `<img src="${src}" alt="" />` : `<span>${f?.fallback ? f.fallback() : ""}</span>`;
+  $("[data-photo-del]", box).hidden = !src;
+}
+
+// Câmera no computador (no celular abre a câmera do próprio aparelho)
+const isTouch = () => matchMedia("(pointer: coarse)").matches;
+function openCamera(onShot, onFail) {
+  if (!navigator.mediaDevices?.getUserMedia) return onFail();
+  let facing = "user", stream = null;
+  const ov = document.createElement("div");
+  ov.className = "cam-overlay";
+  ov.innerHTML = `<div class="cam-card"><video autoplay playsinline muted></video><div class="cam-ring"></div>
+    <div class="cam-actions"><button type="button" class="btn btn-light" data-cam-cancel>Cancelar</button>
+    <button type="button" class="cam-shot" data-cam-shot aria-label="Tirar foto"></button>
+    <button type="button" class="btn btn-light" data-cam-flip>Trocar câmera</button></div></div>`;
+  document.body.appendChild(ov);
+  const video = $("video", ov);
+  const stop = () => stream?.getTracks().forEach((t) => t.stop());
+  const close = () => { stop(); ov.remove(); };
+  const start = () => {
+    stop();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 } }, audio: false })
+      .then((st) => { stream = st; video.srcObject = st; })
+      .catch(() => { close(); onFail(); });
+  };
+  ov.addEventListener("click", (e) => {
+    if (e.target.closest("[data-cam-cancel]") || e.target === ov) close();
+    if (e.target.closest("[data-cam-flip]")) { facing = facing === "user" ? "environment" : "user"; start(); }
+    if (e.target.closest("[data-cam-shot]") && video.videoWidth) { onShot(imageToPhoto(video, video.videoWidth, video.videoHeight)); close(); }
+  });
+  start();
+}
+
+$("#modalForm").addEventListener("click", (e) => {
+  const box = e.target.closest("[data-photo]");
+  if (!box) return;
+  if (e.target.closest("[data-photo-pick]")) $("[data-pick-input]", box).click();
+  if (e.target.closest("[data-photo-cam]")) {
+    if (isTouch()) $("[data-cam-input]", box).click();
+    else openCamera((src) => setPhoto(box, src), () => { toast("Câmera indisponível — escolha uma foto do computador"); $("[data-pick-input]", box).click(); });
+  }
+  if (e.target.closest("[data-photo-del]")) setPhoto(box, "");
+});
+$("#modalForm").addEventListener("change", (e) => {
+  const input = e.target.closest("[data-cam-input],[data-pick-input]");
+  if (!input) return;
+  const box = input.closest("[data-photo]");
+  fileToPhoto(input.files[0]).then((src) => setPhoto(box, src)).catch(() => toast("Não foi possível ler essa imagem"));
+  input.value = "";
+});

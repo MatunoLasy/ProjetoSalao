@@ -232,7 +232,7 @@ function renderCommissions(view) {
     <div class="card table-wrap"><table>
       <thead><tr><th>Profissional</th><th class="num">Itens</th><th class="num">Base</th><th class="num">Comissão</th><th class="num">Pago</th><th class="num">A pagar</th><th></th></tr></thead>
       <tbody>${rows.map((r) => `<tr class="${comFilter.pro === r.p.id ? "row-active" : ""}">
-        <td><span class="avatar-sm">${esc(initials(r.p.name))}</span><b>${esc(r.p.name)}</b> <span class="muted">${r.p.commission || 0}%</span></td>
+        <td>${avatarHTML(r.p)}<b>${esc(r.p.name)}</b> <span class="muted">${r.p.commission || 0}%</span></td>
         <td class="num">${r.count}</td><td class="num">${money(r.base)}</td><td class="num"><b>${money(r.value)}</b></td>
         <td class="num">${money(r.paid)}</td><td class="num">${r.due > 0.009 ? `<b style="color:var(--red)">${money(r.due)}</b>` : '<span class="pill pill-green">Em dia</span>'}</td>
         <td class="actions"><button class="btn btn-light btn-sm" data-detail="${r.p.id}">Detalhar</button>
@@ -310,7 +310,7 @@ function renderStock(view) {
       <tbody>${list.map((p) => {
         const low = Number(p.qty) <= Number(p.min);
         return `<tr>
-          <td><b>${esc(p.name)}</b>${p.content > 1 ? `<br><small class="muted">${num(p.content, 0)} ${esc(p.measure || "")} por ${esc(p.unit || "un")}</small>` : ""}</td>
+          <td>${thumbHTML(p, bottleIcon)}<b>${esc(p.name)}</b>${p.content > 1 ? `<br><small class="muted">${num(p.content, 0)} ${esc(p.measure || "")} por ${esc(p.unit || "un")}</small>` : ""}</td>
           <td class="muted">${esc(p.cat) || "—"}</td>
           <td class="num"><button class="icon-btn sm" data-dec="${p.id}" aria-label="Usar 1">−</button>
             <b style="display:inline-block;min-width:64px;text-align:center">${fmtQty(p)}</b>
@@ -355,8 +355,9 @@ function openProduct(p = {}) {
   const editing = !!p.id;
   openForm({
     title: editing ? "Editar produto" : "Novo produto",
-    values: { name: p.name, cat: p.cat, brand: p.brand, unit: p.unit || "un", qty: p.qty ?? 0, min: p.min ?? 2, cost: p.cost ?? "", price: p.price ?? "", content: p.content ?? 1, measure: p.measure || "ml" },
+    values: { photo: p.photo, name: p.name, cat: p.cat, brand: p.brand, unit: p.unit || "un", qty: p.qty ?? 0, min: p.min ?? 2, cost: p.cost ?? "", price: p.price ?? "", content: p.content ?? 1, measure: p.measure || "ml" },
     fields: [
+      { name: "photo", label: "Foto do produto", type: "photo", round: false, fallback: () => bottleIcon },
       { name: "name", label: "Nome do produto", required: true, full: true },
       { name: "cat", label: "Categoria", list: () => [...new Set(["Cabelo", "Unhas", "Pele", "Descartáveis", "Limpeza", "Revenda", ...S.products.map((x) => x.cat).filter(Boolean)])] },
       { name: "brand", label: "Marca" },
@@ -369,7 +370,7 @@ function openProduct(p = {}) {
       { name: "price", label: "Preço de venda (R$)", type: "number", step: "0.01", min: 0, hint: "Vazio = só uso interno" },
     ],
     onSave(v) {
-      const data = { name: v.name, cat: v.cat, brand: v.brand, unit: v.unit, qty: Number(v.qty) || 0, min: Number(v.min) || 0, cost: Number(v.cost) || 0, price: Number(v.price) || 0, content: Math.max(1, Number(v.content) || 1), measure: v.measure };
+      const data = { photo: v.photo, name: v.name, cat: v.cat, brand: v.brand, unit: v.unit, qty: Number(v.qty) || 0, min: Number(v.min) || 0, cost: Number(v.cost) || 0, price: Number(v.price) || 0, content: Math.max(1, Number(v.content) || 1), measure: v.measure };
       if (editing) Object.assign(productById(p.id), data); else S.products.push({ id: uid(), ...data });
       persist(); render(); toast("Produto salvo 📦");
     },

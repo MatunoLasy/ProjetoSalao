@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestão do Salão</title>
+  <title>LUMA · Gestão do salão</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="plants.css" />
   <link rel="stylesheet" href="auth.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231b4332'/><path d='M16 26V12' stroke='%2395d5b2' stroke-width='2'/><path d='M16 20c-5 0-8-3.5-8-7.5 5 0 8 3.5 8 7.5z' fill='%2352b788'/><path d='M16 16.5c5 0 8-3.5 8-7.5-5 0-8 3.5-8 7.5z' fill='%2395d5b2'/></svg>" />
 </head>
 <body class="locked">
   <!-- ================= Tela de acesso ================= -->
@@ -29,7 +29,8 @@
           <path class="logo-leaf lt" d="M32 26c-5-5-5-12 0-17 5 5 5 12 0 17z" />
         </svg>
       </div>
-      <p class="auth-brand" id="authBrand">Folha Verde</p>
+      <p class="auth-brand" id="authBrand">LUMA</p>
+      <p class="auth-salon" id="authSalon"></p>
 
       <!-- Login / primeiro acesso -->
       <form id="authForm" class="auth-panel" novalidate>
@@ -107,8 +108,8 @@
       <div class="brand">
         <span class="brand-leaf">🌿</span>
         <div>
-          <strong id="brandName">Folha Verde</strong>
-          <small>Gestão do salão</small>
+          <strong id="brandName">Meu Salão</strong>
+          <small>por <b class="luma">LUMA</b></small>
         </div>
       </div>
       <nav class="menu" id="menu">
@@ -181,6 +182,7 @@
   <script src="js/agenda.js"></script>
   <script src="js/comandas.js"></script>
   <script src="js/clientes.js"></script>
+  <script src="js/whatsapp.js"></script>
   <script src="js/gestao.js"></script>
   <script src="js/cadastros.js"></script>
   <script src="js/plants.js"></script>

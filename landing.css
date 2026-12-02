@@ -1,5 +1,5 @@
 /* =========================================================
-   Site de apresentação · Folha Verde
+   Site de apresentação · LUMA
    ========================================================= */
 :root {
   --g950: #05110b;
@@ -52,7 +52,9 @@ ul { list-style: none; }
   padding: 1.1rem 5vw; color: #fff; transition: background .4s, padding .4s, color .4s, box-shadow .4s;
 }
 .nav.solid { background: rgba(247, 245, 238, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--g900); padding: .7rem 5vw; box-shadow: 0 10px 30px -20px rgba(0,0,0,.3); }
-.logo { font-family: "Playfair Display", serif; font-size: 1.4rem; display: flex; align-items: center; gap: .4rem; }
+.logo { font-family: "Playfair Display", serif; font-size: 1.45rem; display: flex; align-items: center; gap: .5rem; letter-spacing: .22em; font-weight: 700; }
+.logo .mark { width: 30px; height: 30px; color: var(--g300); animation: wiggle 5s ease-in-out infinite; }
+.nav.solid .logo .mark { color: var(--g700); }
 .logo b { color: var(--g300); }
 .nav.solid .logo b { color: var(--g600); }
 .nav.solid .btn-ghost { color: var(--g800); }

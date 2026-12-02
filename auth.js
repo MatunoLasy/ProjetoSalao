@@ -219,7 +219,9 @@
     const name = acc.name || acc.email || "Administração";
     $("#userName").textContent = name;
     $("#userEmail").textContent = ROLE_LABEL[acc.role] || acc.email || "";
-    $("#userInitials").textContent = name.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+    const box = $("#userInitials");
+    if (acc.photo && /^data:image\/(jpeg|png|webp);base64,/.test(acc.photo)) { box.classList.add("photo"); box.innerHTML = `<img src="${acc.photo}" alt="" />`; }
+    else { box.classList.remove("photo"); box.textContent = name.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase(); }
   }
 
   function enter() {
@@ -230,6 +232,7 @@
     document.body.classList.add("entering");
     if (typeof renderAgenda === "function") renderAgenda.scrolled = false;
     if (typeof route === "function") route();
+    dispatchEvent(new Event("luma:ready"));
     removeEventListener("mousemove", onMove);
     setTimeout(() => { auth.hidden = true; document.body.classList.remove("entering"); }, 1500);
   }
@@ -240,7 +243,7 @@
     auth.hidden = false;
     auth.classList.remove("leaving");
     const brand = (store.get("salao_gestao_v1") || {}).settings?.salonName;
-    $("#authBrand").textContent = brand || "Folha Verde";
+    $("#authSalon").textContent = brand && brand !== "Meu Salão" ? brand : "";
     $("#authForm").reset();
     $("#authSubmit").classList.remove("loading");
     $("#authSubmit").disabled = false;
@@ -263,21 +266,21 @@
   $("#logoutBtn").addEventListener("click", logout);
 
   // Usado em Configurações
-  const publicUser = (u) => u && { id: u.id, email: u.email, name: u.name, role: u.role || "admin", proId: u.proId || "" };
+  const publicUser = (u) => u && { id: u.id, email: u.email, name: u.name, role: u.role || "admin", proId: u.proId || "", photo: u.photo || "" };
   function saveDB(list) { store.set(AUTH_KEY, { users: list }); }
   window.Auth = {
     account: () => publicUser(current || account()),
     currentUser: () => publicUser(current) || { role: "admin", name: "Administração" },
     users: () => users().map(publicUser),
     logout,
-    async saveUser({ id, name, email, role, proId, password }) {
+    async saveUser({ id, name, email, role, proId, password, photo }) {
       const list = users();
       email = email.toLowerCase();
       if (list.some((u) => u.email === email && u.id !== id)) return "Já existe um usuário com esse e-mail.";
       let u = list.find((x) => x.id === id);
       if (u && u.role === "admin" && role !== "admin" && list.filter((x) => x.role === "admin").length === 1) return "É preciso ter pelo menos um usuário administrador.";
       if (!u) { if (!password) return "Defina uma senha."; u = { id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: new Date().toISOString() }; list.push(u); }
-      Object.assign(u, { name, email, role, proId });
+      Object.assign(u, { name, email, role, proId, photo: photo || "" });
       if (password) { u.salt = newSalt(); u.hash = await hashPassword(password, u.salt); }
       saveDB(list);
       if (current && u.id === current.id) { current = u; fillUser(); }
@@ -312,6 +315,7 @@
     document.body.classList.remove("locked");
     $("#auth").hidden = true;
     route();
+    dispatchEvent(new Event("luma:ready"));
   } else {
     showLogin();
   }

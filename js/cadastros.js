@@ -16,7 +16,7 @@ function renderPros(view) {
     <div class="card table-wrap"><table>
       <thead><tr><th>Profissional</th><th>Função</th><th>Telefone</th><th class="num">Comissão serviços</th><th class="num">Comissão produtos</th><th class="num">Comissão (mês)</th><th>Situação</th><th></th></tr></thead>
       <tbody>${S.pros.map((p) => `<tr>
-        <td><span class="avatar-sm">${esc(initials(p.name))}</span><b>${esc(p.name)}</b></td>
+        <td>${avatarHTML(p)}<b>${esc(p.name)}</b></td>
         <td>${esc(p.role) || '<span class="muted">—</span>'}</td>
         <td class="muted">${esc(p.phone) || "—"}</td>
         <td class="num">${Number(p.commission) || 0}%</td>
@@ -33,8 +33,9 @@ function openPro(p = {}) {
   const editing = !!p.id;
   openForm({
     title: editing ? `Editar ${p.name}` : "Nova profissional",
-    values: { name: p.name, role: p.role, phone: p.phone, email: p.email, cpf: p.cpf, commission: p.commission ?? 0, productCommission: p.productCommission ?? 0, active: p.active === false ? "0" : "1", pix: p.pix },
+    values: { photo: p.photo, name: p.name, role: p.role, phone: p.phone, email: p.email, cpf: p.cpf, commission: p.commission ?? 0, productCommission: p.productCommission ?? 0, active: p.active === false ? "0" : "1", pix: p.pix },
     fields: [
+      { name: "photo", label: "Foto da profissional", type: "photo", fallback: () => esc(initials(p.name || "?")) },
       { name: "name", label: "Nome", required: true },
       { name: "role", label: "Função", list: () => ["Cabeleireira", "Cabeleireiro", "Colorista", "Manicure", "Esteticista", "Maquiadora", "Designer de sobrancelhas", "Barbeiro", "Recepcionista"] },
       { name: "phone", label: "Telefone", type: "tel" },
@@ -72,7 +73,7 @@ function renderServices(view) {
     <div class="card table-wrap"><table>
       <thead><tr><th>Serviço</th><th class="num">Duração</th><th class="num">Preço</th><th class="num">Comissão</th><th>Consome do estoque</th><th></th></tr></thead>
       <tbody>${S.services.filter((s) => (s.cat || "Outros") === cat).map((s) => `
-        <tr><td><b>${esc(s.name)}</b></td><td class="num">${fmtDur(Number(s.dur))}</td><td class="num">${money(s.price)}</td>
+        <tr><td>${thumbHTML(s, scissorsIcon)}<b>${esc(s.name)}</b></td><td class="num">${fmtDur(Number(s.dur))}</td><td class="num">${money(s.price)}</td>
         <td class="num">${s.commission !== "" && s.commission !== undefined ? `${s.commission}%` : '<span class="muted">padrão</span>'}</td>
         <td class="muted" style="white-space:normal">${(s.consumes || []).map((u) => { const p = productById(u.productId); return p ? `${num(u.amount)} ${esc(p.measure || "")} ${esc(p.name)}` : ""; }).filter(Boolean).join(", ") || "—"}</td>
         <td class="actions"><button class="btn btn-light btn-sm" data-edit="${s.id}">Editar</button></td></tr>`).join("")}
@@ -86,8 +87,9 @@ function openService(s = {}) {
   openForm({
     title: editing ? "Editar serviço" : "Novo serviço",
     wide: true,
-    values: { name: s.name, cat: s.cat, dur: s.dur || 60, price: s.price ?? "", commission: s.commission ?? "", consumes: s.consumes || [] },
+    values: { photo: s.photo, name: s.name, cat: s.cat, dur: s.dur || 60, price: s.price ?? "", commission: s.commission ?? "", consumes: s.consumes || [] },
     fields: [
+      { name: "photo", label: "Foto do serviço (ex.: um trabalho feito)", type: "photo", round: false, fallback: () => scissorsIcon },
       { name: "name", label: "Nome do serviço", required: true, full: true },
       { name: "cat", label: "Categoria", list: () => [...new Set(S.services.map((x) => x.cat).filter(Boolean))] },
       { name: "dur", label: "Duração", type: "select", options: DUR_OPTS },
@@ -102,7 +104,7 @@ function openService(s = {}) {
       },
     ],
     onSave(v) {
-      const data = { name: v.name, cat: v.cat || "Outros", dur: Number(v.dur), price: Number(v.price), commission: v.commission === "" ? "" : Number(v.commission), consumes: v.consumes };
+      const data = { photo: v.photo, name: v.name, cat: v.cat || "Outros", dur: Number(v.dur), price: Number(v.price), commission: v.commission === "" ? "" : Number(v.commission), consumes: v.consumes };
       if (editing) Object.assign(serviceById(s.id), data); else S.services.push({ id: uid(), ...data });
       persist(); render(); toast("Serviço salvo 🌿");
     },
@@ -129,7 +131,7 @@ function renderUsers(view) {
     <div class="card table-wrap"><table>
       <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Profissional vinculada</th><th></th></tr></thead>
       <tbody>${users.map((u) => `<tr>
-        <td><span class="avatar-sm">${esc(initials(u.name || u.email))}</span><b>${esc(u.name || "—")}</b>${u.id === me.id ? ' <span class="pill pill-green">você</span>' : ""}</td>
+        <td>${avatarHTML(u)}<b>${esc(u.name || "—")}</b>${u.id === me.id ? ' <span class="pill pill-green">você</span>' : ""}</td>
         <td class="muted">${esc(u.email)}</td>
         <td><span class="pill ${u.role === "admin" ? "pill-green" : u.role === "recepcao" ? "pill-blue" : "pill-amber"}">${ROLES[u.role]?.label || u.role}</span></td>
         <td>${u.proId ? esc(proName(u.proId)) : '<span class="muted">—</span>'}</td>
@@ -142,8 +144,9 @@ function openUser(u = {}) {
   const editing = !!u.id;
   openForm({
     title: editing ? "Editar usuário" : "Novo usuário",
-    values: { name: u.name, email: u.email, role: u.role || "recepcao", proId: u.proId || "" },
+    values: { photo: u.photo, name: u.name, email: u.email, role: u.role || "recepcao", proId: u.proId || "" },
     fields: [
+      { name: "photo", label: "Foto do usuário", type: "photo", fallback: () => esc(initials(u.name || u.email || "?")) },
       { name: "name", label: "Nome", required: true },
       { name: "email", label: "E-mail (login)", type: "email", required: true },
       { name: "role", label: "Perfil", type: "select", options: Object.entries(ROLES).map(([value, r]) => ({ value, label: r.label })) },
@@ -155,7 +158,7 @@ function openUser(u = {}) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) { markError("email"); toast("E-mail inválido"); return false; }
       if (v.password && v.password.length < 6) { markError("password"); toast("Senha muito curta"); return false; }
       if (v.role === "profissional" && !v.proId) { markError("proId"); toast("Vincule a profissional"); return false; }
-      window.Auth.saveUser({ id: u.id, name: v.name, email: v.email, role: v.role, proId: v.role === "profissional" ? v.proId : "", password: v.password })
+      window.Auth.saveUser({ id: u.id, photo: v.photo, name: v.name, email: v.email, role: v.role, proId: v.role === "profissional" ? v.proId : "", password: v.password })
         .then((err) => { if (err) return toast(err); closeModal(); render(); toast("Usuário salvo 🔒"); });
       return false;
     },
@@ -207,6 +210,7 @@ function renderConfig(view) {
 
       <div class="card card-pad">
         <h3>Mensagens do WhatsApp</h3>
+        <div id="cfWa" style="margin-bottom:.8rem"></div>
         <p class="hint" style="margin-bottom:.6rem">Variáveis: {nome} {data} {hora} {servico} {profissional} {salao}</p>
         <div class="field"><label>Lembrete / confirmação</label><textarea id="cfTplR" rows="3">${esc(st.templates.reminder)}</textarea></div>
         <div class="field" style="margin-top:.6rem"><label>Aniversário</label><textarea id="cfTplB" rows="2">${esc(st.templates.birthday)}</textarea></div>
@@ -259,6 +263,8 @@ function renderConfig(view) {
     });
     persist(); toast("Configurações salvas 🌿");
   });
+  $("#cfWa").innerHTML = waStatusHTML();
+  $("#cfWa").addEventListener("click", (e) => { if (e.target.closest("[data-wa-setup]")) openWhatsappSetup(); });
   $("#acLogout").addEventListener("click", () => window.Auth.logout());
   $("#acSave").addEventListener("click", async () => {
     const email = $("#acEmail").value.trim(), pass = $("#acPass").value;
@@ -271,7 +277,9 @@ function renderConfig(view) {
     render(); toast("Acesso atualizado 🔒");
   });
   $("#cfExport").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+    const copy = JSON.parse(JSON.stringify(S));
+    if (copy.settings?.whatsapp) copy.settings.whatsapp.token = ""; // o token não vai no arquivo
+    const blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `backup-salao-${todayISO()}.json`;
@@ -286,7 +294,9 @@ function renderConfig(view) {
       const data = JSON.parse(await file.text());
       if (!data || !Array.isArray(data.pros) || !Array.isArray(data.appts)) throw new Error("formato");
       if (!confirm("Importar este backup vai substituir todos os dados atuais. Continuar?")) return;
+      const keepToken = S.settings.whatsapp?.token;
       S = migrate(data);
+      if (keepToken && S.settings.whatsapp && !S.settings.whatsapp.token) S.settings.whatsapp.token = keepToken;
       persist(); render(); toast("Backup importado ✅");
     } catch (err) { toast("Arquivo de backup inválido"); }
   });

@@ -32,7 +32,7 @@ const CHECKOUT_URL = "";
     grid += `<div class="mk-ap ${cls}" style="grid-column:${col + 1};grid-row:${row + 1} / span ${span}"><b>${cls === "block" ? "🔒 " + name : name}</b>${svc ? `<small>${svc}</small>` : ""}</div>`;
   });
   $("#laptopMock").innerHTML = `
-    <div class="mk-side"><div class="mk-brand">🌿 Folha Verde</div>
+    <div class="mk-side"><div class="mk-brand">LUMA</div>
       ${["📅 Agenda", "⏳ Espera", "🧾 Comandas", "🪙 Caixa", "👩 Clientes", "💬 WhatsApp", "💰 Financeiro", "💚 Comissões", "📦 Estoque"].map((x, i) => `<div class="mk-item ${i ? "" : "on"}">${x}</div>`).join("")}</div>
     <div class="mk-main">
       <div class="mk-top"><b>Agenda</b><span class="mk-btn">+ Novo agendamento</span></div>

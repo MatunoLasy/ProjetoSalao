@@ -58,7 +58,7 @@ function renderClients(view, id) {
     ${list.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Cliente</th><th>Telefone</th><th>Última visita</th><th class="num">Visitas</th><th class="num">Total gasto</th><th class="num">Saldo</th>${S.settings.loyalty.enabled ? '<th class="num">Pontos</th>' : ""}<th></th></tr></thead>
       <tbody>${list.map(({ c, s, debt }) => `<tr>
-        <td><a class="link" href="#clientes/${c.id}"><span class="avatar-sm">${esc(initials(c.name))}</span><b>${esc(c.name)}</b></a>${birthdayThisMonth(c) ? " 🎂" : ""}</td>
+        <td><a class="link" href="#clientes/${c.id}">${avatarHTML(c)}<b>${esc(c.name)}</b></a>${birthdayThisMonth(c) ? " 🎂" : ""}</td>
         <td class="muted">${esc(c.phone) || "—"}</td>
         <td>${s.last ? `${fmtDate(s.last)} <span class="muted">(${daysBetween(s.last, todayISO())}d)</span>` : '<span class="muted">—</span>'}</td>
         <td class="num">${s.visits}</td>
@@ -77,8 +77,9 @@ function openClient(c = {}, after) {
   const editing = !!c.id;
   openForm({
     title: editing ? "Editar cliente" : "Nova cliente",
-    values: { name: c.name, phone: c.phone, email: c.email, birth: c.birth, cpf: c.cpf, tags: c.tags, notes: c.notes, anamnese: c.anamnese },
+    values: { photo: c.photo, name: c.name, phone: c.phone, email: c.email, birth: c.birth, cpf: c.cpf, tags: c.tags, notes: c.notes, anamnese: c.anamnese },
     fields: [
+      { name: "photo", label: "Foto da cliente", type: "photo", fallback: () => esc(initials(c.name || "?")) },
       { name: "name", label: "Nome completo", required: true, full: true },
       { name: "phone", label: "Telefone / WhatsApp", type: "tel" },
       { name: "email", label: "E-mail", type: "email" },
@@ -113,6 +114,7 @@ function openClient(c = {}, after) {
 function renderClientDetail(view, c) {
   const s = clientStats(c.id);
   const debt = clientDebt(c.id);
+  const openCmds = S.comandas.filter((k) => k.status === "aberta" && k.clientId === c.id);
   const debts = S.finance.filter((f) => f.clientId === c.id && f.type === "in" && !f.paid);
   const pkgs = S.clientPackages.filter((p) => p.clientId === c.id);
   const appts = S.appts.filter((a) => a.clientId === c.id).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
@@ -120,11 +122,16 @@ function renderClientDetail(view, c) {
 
   topAction(`<button class="btn btn-light">← Clientes</button>`, () => go("clientes"));
   topAction(`<button class="btn btn-light">Editar</button>`, () => openClient(c));
+  if (canView("comandas")) topAction(`<button class="btn btn-gold">${plusIcon}<span>Nova comanda</span></button>`, () => {
+    const open = S.comandas.find((k) => k.status === "aberta" && k.clientId === c.id);
+    if (open && !confirm(`${c.name} já tem a comanda #${open.number} aberta. Abrir uma nova mesmo assim?`)) return go("comandas", open.id);
+    const k = newComanda(c.id); persist(); go("comandas", k.id);
+  });
   topAction(`<button class="btn">${plusIcon}<span>Agendar</span></button>`, () => { go("agenda"); setTimeout(() => openAppointment({}, { client: c.name, phone: c.phone }), 50); });
 
   view.innerHTML = `
     <div class="client-head card card-pad">
-      <span class="avatar-lg">${esc(initials(c.name))}</span>
+      ${avatarHTML(c, "avatar-lg")}
       <div class="client-info">
         <h2>${esc(c.name)} ${birthdayThisMonth(c) ? "🎂" : ""}</h2>
         <p class="muted">${[c.phone, c.email, c.birth ? `${fmtDate(c.birth)}${age !== null ? ` (${age} anos)` : ""}` : "", c.cpf ? `CPF ${c.cpf}` : ""].filter(Boolean).map(esc).join(" · ") || "Sem contato cadastrado"}</p>
@@ -145,6 +152,8 @@ function renderClientDetail(view, c) {
       ${S.settings.loyalty.enabled ? `<div class="stat"><small>Pontos 🌿</small><strong>${num(c.points, 0)}</strong></div>` : ""}
       <div class="stat ${s.missed ? "neg" : ""}"><small>Faltas</small><strong>${s.missed}</strong></div>
     </div>
+    ${openCmds.map((k) => `<a class="open-cmd" href="#comandas/${k.id}"><span class="pill pill-amber">Comanda aberta</span>
+      <b>#${k.number}</b><span class="muted">${k.items.map((i) => esc(i.name)).join(", ") || "sem itens"}</span><b class="oc-total">${money(comandaTotals(k).total)}</b><span class="btn btn-sm">Abrir e editar →</span></a>`).join("")}
     ${s.next ? `<div class="info-box" style="margin-bottom:1rem">📅 Próximo horário: <b>${fmtLongDate(s.next.date)} às ${s.next.time}</b> · ${esc(s.next.serviceName)} com ${esc(proName(s.next.proId))}</div>` : ""}
 
     <div class="grid-2">
@@ -164,10 +173,14 @@ function renderClientDetail(view, c) {
         <td class="num">${money(a.price)}</td><td><span class="pill ${STATUS[a.status].pill}">${STATUS[a.status].label}</span></td></tr>`).join("")}</tbody></table></div>` : emptyHTML("📋", "Sem atendimentos ainda.")}
 
     <div class="section-title"><h2>Comandas</h2></div>
-    ${s.comandas.length ? `<div class="card table-wrap"><table>
-      <thead><tr><th>Nº</th><th>Data</th><th>Itens</th><th class="num">Total</th><th></th></tr></thead>
-      <tbody>${[...s.comandas].reverse().map((k) => `<tr><td>#${k.number}</td><td>${fmtDate(k.date)}</td><td style="white-space:normal">${k.items.map((i) => esc(i.name)).join(", ")}</td>
-        <td class="num">${money(k.total)}</td><td class="actions"><a class="btn btn-light btn-sm" href="#comandas/${k.id}">Ver</a></td></tr>`).join("")}</tbody></table></div>` : emptyHTML("🧾", "Nenhuma comanda fechada.")}`;
+    ${s.comandas.length || openCmds.length ? `<div class="card table-wrap"><table>
+      <thead><tr><th>Nº</th><th>Data</th><th>Procedimentos e produtos</th><th>Profissionais</th><th class="num">Total</th><th>Situação</th><th></th></tr></thead>
+      <tbody>${[...openCmds, ...[...s.comandas].reverse()].map((k) => `<tr><td>#${k.number}</td><td>${fmtDate(k.date)}</td>
+        <td style="white-space:normal">${k.items.map((i) => `${esc(i.name)}${i.qty > 1 ? ` ×${num(i.qty)}` : ""}`).join(", ") || "—"}</td>
+        <td class="muted" style="white-space:normal">${[...new Set(k.items.map((i) => proName(i.proId)))].map(esc).join(", ")}</td>
+        <td class="num">${money(k.status === "fechada" ? k.total : comandaTotals(k).total)}</td>
+        <td><span class="pill ${k.status === "aberta" ? "pill-amber" : "pill-green"}">${k.status === "aberta" ? "Aberta" : "Fechada"}</span></td>
+        <td class="actions">${canView("comandas") ? `<a class="btn btn-light btn-sm" href="#comandas/${k.id}">${k.status === "aberta" ? "Abrir e editar" : "Ver / editar"}</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : emptyHTML("🧾", "Nenhuma comanda ainda.")}`;
 
   $("#addCredit").addEventListener("click", () => openForm({
     title: `Adicionar crédito · ${c.name}`, values: { method: "Pix" },
@@ -198,21 +211,39 @@ function renderReminders(view) {
   if (remindTab === "amanha" || remindTab === "hoje") {
     const d = remindTab === "hoje" ? todayISO() : tomorrow;
     rows = S.appts.filter((a) => a.date === d && a.type !== "block" && a.status !== "faltou" && a.status !== "concluido").sort((a, b) => a.time.localeCompare(b.time))
-      .map((a) => ({ name: a.client, phone: a.phone || clientById(a.clientId)?.phone, info: `${a.time} · ${a.serviceName} com ${proName(a.proId)}`, text: reminderText(a), appt: a, sent: a.reminded }));
+      .map((a) => ({ name: a.client, phone: a.phone || clientById(a.clientId)?.phone, info: `${a.time} · ${a.serviceName} com ${proName(a.proId)}`, text: reminderText(a), appt: a, sent: a.reminded, kind: "reminder", vars: apptVars(a), err: a.remindError }));
   } else if (remindTab === "aniversario") {
     rows = S.clients.filter((c) => daysToBirthday(c) <= 30).sort((a, b) => daysToBirthday(a) - daysToBirthday(b))
-      .map((c) => ({ name: c.name, phone: c.phone, info: daysToBirthday(c) === 0 ? "🎉 Hoje!" : `Em ${daysToBirthday(c)} dia(s) · ${fmtDate(c.birth).slice(0, 5)}`, text: fillTemplate(tpl.birthday, { nome: c.name.split(" ")[0], salao: S.settings.salonName }), client: c }));
+      .map((c) => ({ name: c.name, phone: c.phone, info: daysToBirthday(c) === 0 ? "🎉 Hoje!" : `Em ${daysToBirthday(c)} dia(s) · ${fmtDate(c.birth).slice(0, 5)}`, text: fillTemplate(tpl.birthday, { nome: c.name.split(" ")[0], salao: S.settings.salonName }), client: c, kind: "birthday", vars: { nome: c.name.split(" ")[0], salao: S.settings.salonName } }));
   } else {
     const days = Number(remindTab.replace("ausente", ""));
     rows = S.clients.map((c) => ({ c, s: clientStats(c.id) })).filter(({ s }) => s.last && daysBetween(s.last, todayISO()) >= days && !s.next)
       .sort((a, b) => a.s.last.localeCompare(b.s.last))
-      .map(({ c, s }) => ({ name: c.name, phone: c.phone, info: `Última visita ${fmtDate(s.last)} (${daysBetween(s.last, todayISO())} dias)`, text: fillTemplate(tpl.inactive, { nome: c.name.split(" ")[0], salao: S.settings.salonName }), client: c }));
+      .map(({ c, s }) => ({ name: c.name, phone: c.phone, info: `Última visita ${fmtDate(s.last)} (${daysBetween(s.last, todayISO())} dias)`, text: fillTemplate(tpl.inactive, { nome: c.name.split(" ")[0], salao: S.settings.salonName }), client: c, kind: "inactive", vars: { nome: c.name.split(" ")[0], salao: S.settings.salonName } }));
   }
 
-  topAction(`<button class="btn btn-light">Editar mensagens</button>`, () => go("config"));
+  const api = waApiOn();
+  const pending = rows.filter((r) => r.phone && !r.sent);
+  if (isAdmin()) topAction(`<button class="btn btn-light">Editar mensagens</button>`, () => go("config"));
+  if (api && pending.length) topAction(`<button class="btn">${waIcon}<span>Enviar todos (${pending.length})</span></button>`, async () => {
+    if (!confirm(`Enviar ${pending.length} mensagem(ns) pelo WhatsApp agora?`)) return;
+    let ok = 0, fail = 0;
+    for (const r of pending) { (await sendRow(r)) ? ok++ : fail++; }
+    persist(); render();
+    toast(`💬 ${ok} enviada(s)${fail ? ` · ${fail} com erro` : ""}`);
+  });
+  async function sendRow(r) {
+    try {
+      await waSendTemplate(r.phone, r.kind, r.vars);
+      if (r.appt) { r.appt.reminded = Date.now(); r.appt.remindedVia = "api"; delete r.appt.remindError; }
+      if (r.client) r.client.lastMsg = Date.now();
+      return true;
+    } catch (e) { if (r.appt) r.appt.remindError = e.message; toast(`Erro: ${e.message}`); return false; }
+  }
   view.innerHTML = `
+    ${waStatusHTML()}
     <div class="toolbar">${tabsHTML("remTab", [["amanha", "Confirmar amanhã"], ["hoje", "Hoje"], ["aniversario", "🎂 Aniversariantes"], ["ausente30", "Afastadas 30d"], ["ausente60", "60d"], ["ausente90", "90d"]], remindTab)}</div>
-    <p class="muted" style="margin-bottom:1rem">Clique em <b>Enviar</b> para abrir o WhatsApp com a mensagem pronta. ${remindTab.startsWith("ausente") ? "Mostra só clientes sem horário futuro marcado." : ""}</p>
+    <p class="muted" style="margin-bottom:1rem">${api ? "As mensagens saem direto pela API oficial, usando os modelos aprovados." : "Clique em <b>Enviar</b> para abrir o WhatsApp com a mensagem pronta."} ${remindTab.startsWith("ausente") ? "Mostra só clientes sem horário futuro marcado." : ""}</p>
     ${rows.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Cliente</th><th>Detalhes</th><th>Mensagem</th><th></th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
@@ -220,13 +251,18 @@ function renderReminders(view) {
         <td>${esc(r.info)}</td>
         <td class="msg-preview" title="${esc(r.text)}">${esc(r.text)}</td>
         <td class="actions">
-          ${r.phone ? `<a class="btn btn-sm ${r.sent ? "btn-light" : ""}" target="_blank" rel="noopener" data-sent="${i}" href="${waLink(r.phone, r.text)}">${waIcon} ${r.sent ? "Reenviar" : "Enviar"}</a>` : '<span class="muted">—</span>'}
+          ${!r.phone ? '<span class="muted">—</span>' : api
+            ? `${r.sent ? '<span class="pill pill-green">Enviado ✓</span>' : r.err ? `<span class="pill pill-red" title="${esc(r.err)}">Erro</span>` : ""}<button class="btn btn-sm ${r.sent ? "btn-light" : ""}" data-api="${i}">${waIcon} ${r.sent ? "Reenviar" : "Enviar"}</button>`
+            : `<a class="btn btn-sm ${r.sent ? "btn-light" : ""}" target="_blank" rel="noopener" data-sent="${i}" href="${waLink(r.phone, r.text)}">${waIcon} ${r.sent ? "Reenviar" : "Enviar"}</a>`}
           ${r.appt && r.appt.status !== "confirmado" ? `<button class="btn btn-light btn-sm" data-confirm="${r.appt.id}">Confirmar</button>` : r.appt ? '<span class="pill pill-blue">Confirmado</span>' : ""}
         </td></tr>`).join("")}</tbody></table></div>` : emptyHTML("💬", "Ninguém nesta lista agora.")}
-    <p class="muted" style="font-size:.78rem;margin-top:1rem">O envio automático (sem clicar) exige integração com a API oficial do WhatsApp em um servidor.</p>`;
+    ${api && waCfg().autoReminders ? `<p class="muted" style="font-size:.78rem;margin-top:1rem">⚡ Os lembretes de amanhã são enviados sozinhos uma vez por dia, quando alguém abre o sistema.</p>` : ""}`;
 
   $("#remTab").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { remindTab = b.dataset.v; render(); } });
-  view.addEventListener("click", (e) => {
+  view.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-wa-setup]")) return openWhatsappSetup();
+    const ab = e.target.closest("[data-api]");
+    if (ab) { ab.disabled = true; ab.textContent = "Enviando…"; if (await sendRow(rows[ab.dataset.api])) toast("Mensagem enviada ✓"); persist(); render(); return; }
     const s = e.target.closest("[data-sent]");
     if (s && rows[s.dataset.sent].appt) { rows[s.dataset.sent].appt.reminded = Date.now(); persist(); setTimeout(render, 300); }
     const c = e.target.closest("[data-confirm]");
@@ -251,7 +287,7 @@ function renderPackages(view) {
     <div class="section-title" style="margin-top:0"><h2>Pacotes à venda</h2></div>
     ${S.packages.length ? `<div class="pkg-grid">${S.packages.map((p) => `
       <button class="pkg-card" data-edit="${p.id}">
-        <span class="pkg-icon">🎁</span><b>${esc(p.name)}</b>
+        ${thumbHTML(p, giftIcon, "pkg-icon")}<b>${esc(p.name)}</b>
         <span class="muted">${p.sessions}× ${esc(serviceById(p.serviceId)?.name || "serviço")}${p.validityDays ? ` · validade ${p.validityDays} dias` : ""}</span>
         <strong>${money(p.price)}</strong>
         ${serviceById(p.serviceId) ? `<small class="muted">Economia de ${money(serviceById(p.serviceId).price * p.sessions - p.price)}</small>` : ""}
@@ -270,8 +306,9 @@ function openPackage(p = {}) {
   const editing = !!p.id;
   openForm({
     title: editing ? "Editar pacote" : "Novo pacote",
-    values: { name: p.name, serviceId: p.serviceId || S.services[0]?.id, sessions: p.sessions || 4, price: p.price ?? "", validityDays: p.validityDays ?? 90 },
+    values: { photo: p.photo, name: p.name, serviceId: p.serviceId || S.services[0]?.id, sessions: p.sessions || 4, price: p.price ?? "", validityDays: p.validityDays ?? 90 },
     fields: [
+      { name: "photo", label: "Imagem do pacote", type: "photo", round: false, fallback: () => giftIcon },
       { name: "name", label: "Nome do pacote", required: true, full: true, placeholder: "Ex.: Pacote 4 escovas" },
       { name: "serviceId", label: "Serviço", type: "select", options: () => S.services.map((s) => ({ value: s.id, label: `${s.name} · ${money(s.price)}` })) },
       { name: "sessions", label: "Nº de sessões", type: "number", min: 1, step: "1", required: true },
@@ -279,7 +316,7 @@ function openPackage(p = {}) {
       { name: "validityDays", label: "Validade (dias)", type: "number", min: 0, step: "1", hint: "0 = sem validade" },
     ],
     onSave(v) {
-      const data = { name: v.name, serviceId: v.serviceId, sessions: Number(v.sessions), price: Number(v.price), validityDays: Number(v.validityDays) || 0 };
+      const data = { photo: v.photo, name: v.name, serviceId: v.serviceId, sessions: Number(v.sessions), price: Number(v.price), validityDays: Number(v.validityDays) || 0 };
       if (editing) Object.assign(packageById(p.id), data); else S.packages.push({ id: uid(), ...data });
       persist(); render(); toast("Pacote salvo 🎁");
     },
