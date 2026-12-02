@@ -3,184 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestão do Salão</title>
+  <title>Folha Verde · Sistema para salões de beleza</title>
+  <meta name="description" content="Agenda por profissional, comandas, caixa, comissões, estoque, clientes e lembretes por WhatsApp em um só sistema. Plano único de R$ 110 por mês." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="auth.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="plants.css" />
+  <link rel="stylesheet" href="landing.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
 </head>
-<body class="locked">
-  <!-- ================= Tela de acesso ================= -->
-  <div class="auth" id="auth">
-    <div class="auth-glow" aria-hidden="true"></div>
-    <div class="auth-scene" id="authScene" aria-hidden="true"></div>
-    <div class="auth-particles" id="authParticles" aria-hidden="true"></div>
-
-    <div class="auth-card" id="authCard">
-      <div class="auth-logo">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="30" class="logo-ring" />
-          <path class="logo-stem" d="M32 52V24" />
-          <path class="logo-leaf ll" d="M32 40c-10 0-16-7-16-15 10 0 16 7 16 15z" />
-          <path class="logo-leaf lr" d="M32 33c10 0 16-7 16-15-10 0-16 7-16 15z" />
-          <path class="logo-leaf lt" d="M32 26c-5-5-5-12 0-17 5 5 5 12 0 17z" />
-        </svg>
-      </div>
-      <p class="auth-brand" id="authBrand">Folha Verde</p>
-
-      <!-- Login / primeiro acesso -->
-      <form id="authForm" class="auth-panel" novalidate>
-        <h1 id="authTitle">Que bom ter você aqui</h1>
-        <p class="auth-sub" id="authSub">Entre para organizar o seu dia.</p>
-
-        <label class="a-field" id="nameField" hidden>
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-          <input type="text" id="authName" placeholder=" " autocomplete="name" />
-          <span>Seu nome</span>
-        </label>
-        <label class="a-field">
-          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>
-          <input type="email" id="authEmail" placeholder=" " autocomplete="username" required />
-          <span>E-mail</span>
-        </label>
-        <label class="a-field">
-          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <input type="password" id="authPass" placeholder=" " autocomplete="current-password" required />
-          <span>Senha</span>
-          <button type="button" class="a-eye" data-eye="authPass" aria-label="Mostrar senha">
-            <svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-        </label>
-        <label class="a-field" id="pass2Field" hidden>
-          <svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>
-          <input type="password" id="authPass2" placeholder=" " autocomplete="new-password" />
-          <span>Confirmar senha</span>
-        </label>
-        <div class="strength" id="strength" hidden><i></i><small></small></div>
-
-        <div class="auth-row" id="loginRow">
-          <label class="a-check"><input type="checkbox" id="authRemember" /> <span></span>Lembrar de mim</label>
-          <button type="button" class="a-link" id="forgotBtn">Esqueci a senha</button>
-        </div>
-
-        <p class="auth-error" id="authError" role="alert"></p>
-
-        <button type="submit" class="auth-btn" id="authSubmit">
-          <span class="lbl">Entrar</span>
-          <span class="spinner" aria-hidden="true"></span>
-        </button>
-        <p class="auth-foot">🔒 Acesso restrito à administração do salão</p>
-      </form>
-
-      <!-- Esqueci a senha -->
-      <div class="auth-panel" id="forgotPanel" hidden>
-        <h1>Esqueceu a senha?</h1>
-        <p class="auth-sub">Por segurança, a senha não pode ser vista nem recuperada.</p>
-        <div class="auth-note" id="forgotMany" hidden>
-          Peça para a <b>administração do salão</b> criar uma nova senha para você em <i>Usuários e permissões</i>.
-        </div>
-        <div id="forgotSingle">
-        <div class="auth-note">
-          Você pode <b>criar um novo acesso</b>, mas isso <b>apaga todos os dados</b> salvos neste navegador.
-          Se você tiver um arquivo de backup, poderá importá-lo depois em <i>Configurações</i>.
-        </div>
-        <label class="a-field">
-          <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-          <input type="text" id="resetConfirm" placeholder=" " autocomplete="off" />
-          <span>Digite APAGAR para confirmar</span>
-        </label>
-        <p class="auth-error" id="resetError" role="alert"></p>
-        <button type="button" class="auth-btn danger" id="resetBtn"><span class="lbl">Apagar e criar novo acesso</span></button>
-        </div>
-        <button type="button" class="a-link back" id="backBtn">← Voltar para o login</button>
-      </div>
+<body>
+  <!-- ================= Navegação ================= -->
+  <header class="nav" id="nav">
+    <a href="#topo" class="logo"><span class="logo-leaf">🌿</span>Folha<b>Verde</b></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#recursos">Recursos</a>
+      <a href="#tudo">Funcionalidades</a>
+      <a href="#como">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="app.html" class="btn btn-ghost">Entrar</a>
+      <a href="#planos" class="btn">Assinar</a>
     </div>
-  </div>
+    <button class="burger" id="burger" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+  </header>
+  <div class="progress-bar" id="progressBar"></div>
 
-  <div class="app">
-    <!-- Menu lateral -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <span class="brand-leaf">🌿</span>
-        <div>
-          <strong id="brandName">Folha Verde</strong>
-          <small>Gestão do salão</small>
+  <main>
+    <!-- ================= Hero (rola e a cena se abre) ================= -->
+    <section class="hero" id="topo" data-scroll="sticky">
+      <div class="hero-sticky">
+        <div class="hero-bg"></div>
+        <div class="spotlight" id="spotlight"></div>
+        <div class="auth-scene hero-scene" id="heroScene" aria-hidden="true"></div>
+        <div class="auth-particles" id="heroParticles" aria-hidden="true"></div>
+
+        <div class="hero-copy">
+          <span class="eyebrow">🌱 Sistema de gestão para salões de beleza</span>
+          <h1>Seu salão organizado, <br /><em>do primeiro horário</em> <br />ao fechamento do caixa.</h1>
+          <p>Agenda por profissional, comandas, comissões, estoque, clientes e WhatsApp em um só lugar. Simples como regar uma planta.</p>
+          <div class="hero-actions">
+            <a href="#planos" class="btn btn-lg">Ver plano · R$ 110/mês</a>
+            <a href="#recursos" class="btn btn-lg btn-glass">Conhecer o sistema</a>
+          </div>
+          <span class="scroll-cue"><i></i>role para ver</span>
+        </div>
+
+        <!-- Notebook que sobe e se abre ao rolar -->
+        <div class="laptop" aria-hidden="true">
+          <div class="laptop-screen">
+            <div class="mock-app" id="laptopMock"></div>
+          </div>
+          <div class="laptop-base"></div>
         </div>
       </div>
-      <nav class="menu" id="menu">
-        <span class="menu-group">Atendimento</span>
-        <a href="#agenda" data-view="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span class="m-label">Agenda</span></a>
-        <a href="#espera" data-view="espera"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span class="m-label">Lista de espera</span><span class="badge soft" id="waitBadge" hidden></span></a>
-        <a href="#comandas" data-view="comandas"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span class="m-label">Comandas</span><span class="badge" id="comandaBadge" hidden></span></a>
-        <a href="#caixa" data-view="caixa"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8V5h10v3M3 13h18"/></svg><span class="m-label">Caixa</span><i class="live-dot" id="cashDot" hidden title="Caixa aberto"></i></a>
-        <a href="#clientes" data-view="clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span class="m-label">Clientes</span></a>
-        <a href="#lembretes" data-view="lembretes"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/></svg><span class="m-label">Lembretes & WhatsApp</span></a>
-        <span class="menu-group">Gestão</span>
-        <a href="#financeiro" data-view="financeiro"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 10v5M18 10v5"/></svg><span class="m-label">Financeiro</span></a>
-        <a href="#comissoes" data-view="comissoes"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span class="m-label">Comissões</span></a>
-        <a href="#estoque" data-view="estoque"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span class="m-label">Estoque</span><span class="badge" id="stockBadge" hidden></span></a>
-        <a href="#pacotes" data-view="pacotes"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg><span class="m-label">Pacotes</span></a>
-        <a href="#relatorios" data-view="relatorios"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="m-label">Relatórios</span></a>
-        <span class="menu-group">Cadastros</span>
-        <a href="#profissionais" data-view="profissionais"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg><span class="m-label">Profissionais</span></a>
-        <a href="#servicos" data-view="servicos"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/></svg><span class="m-label">Serviços</span></a>
-        <a href="#usuarios" data-view="usuarios"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span class="m-label">Usuários</span></a>
-        <a href="#config" data-view="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="m-label">Configurações</span></a>
-      </nav>
-      <div class="sidebar-user">
-        <span class="avatar-sm" id="userInitials">·</span>
-        <div><strong id="userName">Administração</strong><small id="userEmail"></small></div>
-        <button class="logout" id="logoutBtn" title="Sair" aria-label="Sair">
-          <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>
-        </button>
+    </section>
+
+    <!-- ================= Faixa em movimento ================= -->
+    <section class="ticker" aria-label="Módulos do sistema">
+      <div class="ticker-track" id="ticker"></div>
+    </section>
+
+    <!-- ================= Recursos (celular fixo, telas mudam) ================= -->
+    <section class="story" id="recursos" data-scroll="sticky">
+      <div class="story-head" data-reveal>
+        <span class="eyebrow dark">Recursos</span>
+        <h2>Tudo o que acontece no salão,<br /><em>na palma da mão</em></h2>
       </div>
-      <div class="sidebar-plant" aria-hidden="true">
-        <svg viewBox="0 0 120 120">
-          <path d="M60 118V55" stroke="#95d5b2" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M60 90C40 88 28 74 30 58c18 2 28 14 30 32z" fill="#52b788"/>
-          <path d="M60 78c20-2 32-16 30-32-18 2-28 14-30 32z" fill="#40916c"/>
-          <path d="M60 60C48 50 46 34 56 20c10 12 10 28 4 40z" fill="#95d5b2"/>
+      <div class="story-grid">
+        <div class="story-steps">
+          <article class="step" data-step="0">
+            <span class="step-n">01</span>
+            <h3>Agenda por profissional</h3>
+            <p>Uma coluna para cada profissional e os horários na lateral. Clique no horário vazio e pronto: cliente, serviço, valor e duração já preenchidos.</p>
+            <ul><li>Agendamentos recorrentes</li><li>Bloqueio de almoço, folga e férias</li><li>Lista de espera</li><li>Impede dois horários ao mesmo tempo</li></ul>
+          </article>
+          <article class="step" data-step="1">
+            <span class="step-n">02</span>
+            <h3>Comanda e caixa sem planilha</h3>
+            <p>Abra a comanda direto da agenda, adicione serviços e produtos e receba do jeito que a cliente preferir: Pix, cartão, dinheiro com troco, fiado ou crédito.</p>
+            <ul><li>Vários pagamentos na mesma comanda</li><li>Abertura, sangria e fechamento do caixa</li><li>Recibo para imprimir</li></ul>
+          </article>
+          <article class="step" data-step="2">
+            <span class="step-n">03</span>
+            <h3>Clientes que voltam</h3>
+            <p>Ficha completa com histórico, ficha técnica e pontos de fidelidade. Lembre, confirme e chame de volta pelo WhatsApp com mensagens prontas.</p>
+            <ul><li>Confirmação dos horários de amanhã</li><li>Aniversariantes do mês</li><li>Clientes sumidas há 30, 60, 90 dias</li></ul>
+          </article>
+          <article class="step" data-step="3">
+            <span class="step-n">04</span>
+            <h3>Financeiro e comissões no automático</h3>
+            <p>Cada comanda fechada vira receita e calcula a comissão de quem atendeu, até quando o serviço é dividido entre duas profissionais.</p>
+            <ul><li>Contas a pagar e a receber</li><li>Fluxo de caixa e lucro do mês</li><li>Comissão por profissional, serviço e produto</li></ul>
+          </article>
+          <article class="step" data-step="4">
+            <span class="step-n">05</span>
+            <h3>Estoque que baixa sozinho</h3>
+            <p>Diga quanto cada serviço usa (por exemplo 30 ml de shampoo por escova) e o estoque se atualiza a cada atendimento. Venda pacotes e controle as sessões.</p>
+            <ul><li>Alerta de estoque baixo</li><li>Pacotes com validade</li><li>Produtos vendidos na comanda</li></ul>
+          </article>
+        </div>
+        <div class="story-device">
+          <div class="phone" id="phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screens" id="phoneScreens"></div>
+          </div>
+          <div class="phone-dots" id="phoneDots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Rolagem horizontal ================= -->
+    <section class="hscroll" id="tudo" data-scroll="sticky">
+      <div class="hscroll-sticky">
+        <div class="hscroll-head">
+          <span class="eyebrow">Funcionalidades</span>
+          <h2>Um jardim inteiro de <em>ferramentas</em></h2>
+        </div>
+        <div class="hscroll-track" id="hTrack"></div>
+        <div class="hscroll-bar"><i></i></div>
+      </div>
+    </section>
+
+    <!-- ================= Como funciona ================= -->
+    <section class="how" id="como" data-scroll="view">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow dark">Como funciona</span>
+        <h2>Comece hoje, <em>sem instalar nada</em></h2>
+      </div>
+      <div class="how-wrap">
+        <svg class="vine" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          <path id="vinePath" pathLength="1" d="M0 120 C 150 20, 250 200, 400 110 S 650 10, 780 110 S 920 170, 1000 90" />
         </svg>
+        <div class="how-steps">
+          <div class="how-step" data-reveal><span class="seed" data-n="1"></span><h3>Assine o plano</h3><p>R$ 110 por mês com tudo incluso.</p></div>
+          <div class="how-step" data-reveal><span class="seed" data-n="2"></span><h3>Crie seu acesso</h3><p>E-mail e senha da administração, e depois os acessos da equipe.</p></div>
+          <div class="how-step" data-reveal><span class="seed" data-n="3"></span><h3>Cadastre a equipe</h3><p>Profissionais, serviços, preços e comissões em poucos minutos.</p></div>
+          <div class="how-step" data-reveal><span class="seed" data-n="4"></span><h3>Floresça 🌸</h3><p>Agenda cheia, comissões certas e o caixa batendo.</p></div>
+        </div>
       </div>
-    </aside>
-    <div class="backdrop" id="backdrop"></div>
+    </section>
 
-    <!-- Conteúdo -->
-    <main class="main">
-      <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menu">
-          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-        </button>
-        <h1 id="viewTitle">Agenda</h1>
-        <div class="topbar-actions" id="topbarActions"></div>
-      </header>
-      <section class="view" id="view"></section>
-    </main>
-  </div>
+    <!-- ================= Planos ================= -->
+    <section class="pricing" id="planos">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow dark">Planos</span>
+        <h2>Um plano, <em>tudo incluso</em></h2>
+        <p>Sem escolher módulo, sem surpresa: o sistema completo para o seu salão.</p>
+      </div>
 
-  <!-- Modal genérico -->
-  <div class="modal" id="modal" aria-hidden="true">
-    <form class="modal-card" id="modalForm" novalidate>
-      <header>
-        <h2 id="modalTitle"></h2>
-        <button type="button" class="icon-btn" data-close aria-label="Fechar">
-          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </header>
-      <div class="modal-body" id="modalBody"></div>
-      <footer id="modalFooter"></footer>
-    </form>
-  </div>
+      <div class="plan-wrap" data-reveal>
+        <div class="plan" id="plan">
+          <div class="plan-glow"></div>
+          <div class="plan-inner">
+            <span class="plan-badge">🌿 Plano Completo</span>
+            <div class="price"><small>R$</small><strong>110</strong><span>/mês</span></div>
+            <p class="plan-sub">Todas as funcionalidades liberadas para o seu salão.</p>
+            <ul class="plan-list">
+              <li>Agenda por profissional, recorrência e bloqueios</li>
+              <li>Comandas, caixa, fiado e crédito de clientes</li>
+              <li>Comissões automáticas e contas a pagar e a receber</li>
+              <li>Estoque fracionado, pacotes e fidelidade</li>
+              <li>Clientes, lembretes e WhatsApp</li>
+              <li>Relatórios e usuários com permissões</li>
+            </ul>
+            <a href="app.html" class="btn btn-lg btn-block" id="subscribeBtn">Assinar e começar</a>
+            <a href="app.html" class="plan-login">Já tenho conta · Entrar →</a>
+          </div>
+        </div>
+      </div>
 
-  <div class="toast" id="toast"></div>
-  <script src="js/core.js"></script>
-  <script src="js/agenda.js"></script>
-  <script src="js/comandas.js"></script>
-  <script src="js/clientes.js"></script>
-  <script src="js/gestao.js"></script>
-  <script src="js/cadastros.js"></script>
-  <script src="auth.js"></script>
+      <!-- O que o app faz -->
+      <div class="included">
+        <h3 data-reveal>O que você recebe no plano</h3>
+        <div class="inc-grid">
+          <div class="inc" data-reveal>
+            <span class="inc-ico">📅</span><h4>Atendimento</h4>
+            <ul>
+              <li><b>Agenda em grade</b> com uma coluna por profissional e a hora atual marcada</li>
+              <li><b>Agendamentos que se repetem</b> toda semana, a cada 15 dias ou todo mês</li>
+              <li><b>Bloqueio de horários</b> para almoço, folga, curso e férias</li>
+              <li><b>Lista de espera</b> para encaixar quem quer um horário cheio</li>
+              <li>Situações <b>agendado, confirmado, concluído e faltou</b></li>
+            </ul>
+          </div>
+          <div class="inc" data-reveal>
+            <span class="inc-ico">🧾</span><h4>Comandas e caixa</h4>
+            <ul>
+              <li><b>Comanda aberta pela agenda</b>, com serviços, produtos e pacotes</li>
+              <li><b>Pagamento misto</b>: Pix, cartão, dinheiro com troco, fiado e crédito</li>
+              <li><b>Desconto</b> por item ou na comanda toda</li>
+              <li><b>Caixa</b> com abertura, sangria, suprimento e conferência no fechamento</li>
+              <li><b>Recibo</b> pronto para imprimir</li>
+            </ul>
+          </div>
+          <div class="inc" data-reveal>
+            <span class="inc-ico">💚</span><h4>Clientes</h4>
+            <ul>
+              <li><b>Ficha completa</b>: histórico, ficha técnica, etiquetas e observações</li>
+              <li><b>Programa de pontos</b> com resgate como desconto</li>
+              <li><b>Débitos e créditos</b> de cada cliente sempre à vista</li>
+              <li><b>WhatsApp</b> com mensagens prontas de lembrete, aniversário e retorno</li>
+              <li>Listas de <b>aniversariantes</b> e <b>clientes afastadas</b></li>
+            </ul>
+          </div>
+          <div class="inc" data-reveal>
+            <span class="inc-ico">📊</span><h4>Gestão</h4>
+            <ul>
+              <li><b>Comissões</b> por profissional, por serviço e por produto, com serviço dividido</li>
+              <li><b>Contas a pagar e a receber</b>, despesas mensais e fluxo de caixa</li>
+              <li><b>Estoque fracionado</b>: o serviço consome o produto e o estoque baixa sozinho</li>
+              <li><b>Pacotes</b> com sessões e validade</li>
+              <li><b>Relatórios</b> de faturamento, serviços, formas de pagamento e lucro do mês</li>
+            </ul>
+          </div>
+          <div class="inc" data-reveal>
+            <span class="inc-ico">🔒</span><h4>Equipe e acesso</h4>
+            <ul>
+              <li><b>Login com e-mail e senha</b></li>
+              <li>Perfis de <b>Administração</b>, <b>Recepção</b> e <b>Profissional</b></li>
+              <li>A profissional vê <b>só a própria agenda e as próprias comissões</b></li>
+              <li><b>Backup</b> dos dados em um clique</li>
+            </ul>
+          </div>
+          <div class="inc" data-reveal>
+            <span class="inc-ico">📱</span><h4>Onde usar</h4>
+            <ul>
+              <li>Funciona no <b>navegador</b>, sem instalar programa</li>
+              <li>Pensado para <b>computador, tablet e celular</b></li>
+              <li>Pode ser adicionado à <b>tela inicial</b> do celular como um app</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Dúvidas ================= -->
+    <section class="faq" id="duvidas">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow dark">Dúvidas</span>
+        <h2>Perguntas <em>frequentes</em></h2>
+      </div>
+      <div class="faq-list" data-reveal>
+        <details><summary>Preciso instalar alguma coisa?</summary><p>Não. O sistema abre no navegador do computador, do tablet ou do celular. No celular, você pode adicionar à tela inicial para abrir como um app.</p></details>
+        <details><summary>Quantas profissionais posso cadastrar?</summary><p>O sistema não limita o número de profissionais, serviços, clientes ou produtos.</p></details>
+        <details><summary>Como as comissões são calculadas?</summary><p>Cada profissional tem uma % padrão para serviços e outra para produtos, e um serviço pode ter uma % própria. Se o serviço for dividido, a comissão vai metade para cada uma. Você também pode descontar a taxa do cartão antes do cálculo.</p></details>
+        <details><summary>O sistema manda mensagem no WhatsApp?</summary><p>Sim, com mensagens prontas e editáveis para confirmar horários, dar parabéns e chamar de volta clientes afastadas. Você clica em enviar e o WhatsApp abre com o texto pronto.</p></details>
+        <details><summary>A equipe pode ter acesso?</summary><p>Pode. Crie usuários de Recepção (agenda, clientes, comandas e caixa) e de Profissional (só a própria agenda e comissões). O financeiro fica só com a administração.</p></details>
+        <details><summary>Onde ficam os meus dados?</summary><p>Os dados ficam salvos no navegador do aparelho onde você usa o sistema. Em Configurações há um botão de backup para baixar uma cópia e importar em outro aparelho.</p></details>
+      </div>
+    </section>
+
+    <!-- ================= Chamada final ================= -->
+    <section class="final" id="final" data-scroll="view">
+      <div class="auth-scene final-scene" id="finalScene" aria-hidden="true"></div>
+      <div class="final-copy" data-reveal>
+        <h2>Que tal ver o seu salão <em>florescer?</em></h2>
+        <p>Plano Completo por R$ 110 por mês.</p>
+        <a href="#planos" class="btn btn-lg">Quero assinar</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="#topo" class="logo light"><span class="logo-leaf">🌿</span>Folha<b>Verde</b></a>
+    <p>Sistema de gestão para salões de beleza.</p>
+    <nav><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a><a href="app.html">Entrar</a></nav>
+    <small>© <span id="year"></span> Folha Verde</small>
+  </footer>
+
+  <script src="js/plants.js"></script>
+  <script src="js/landing.js"></script>
 </body>
 </html>
