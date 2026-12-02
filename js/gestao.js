@@ -68,7 +68,7 @@ function renderFinance(view) {
       ${entriesTable(list)}`;
   } else if (finFilter.tab === "receber" || finFilter.tab === "pagar") {
     const list = (finFilter.tab === "receber" ? pendIn : pendOut).sort((a, b) => a.due.localeCompare(b.due));
-    body = list.length ? entriesTable(list, true) : emptyHTML("✅", finFilter.tab === "receber" ? "Nada a receber. Fiados das comandas aparecem aqui." : "Nenhuma conta a pagar em aberto.");
+    body = list.length ? `<div class="toolbar">${searchHTML("fin-" + finFilter.tab, "Buscar por descrição, cliente ou categoria…", "[data-row]")}</div>` + entriesTable(list, true) : emptyHTML("✅", finFilter.tab === "receber" ? "Nada a receber. Fiados das comandas aparecem aqui." : "Nenhuma conta a pagar em aberto.");
   } else {
     // fluxo de caixa diário do mês
     const [y, mo] = m.split("-").map(Number);
@@ -125,7 +125,7 @@ function entriesTable(list, pending = false) {
   const origin = (f) => f.comandaId ? `<a class="pill pill-green" href="#comandas/${f.comandaId}">Comanda</a>` : f.source === "estoque" ? '<span class="pill pill-blue">Estoque</span>' : f.source === "comissao" ? '<span class="pill pill-amber">Comissão</span>' : f.source === "credito" ? '<span class="pill pill-blue">Crédito</span>' : f.apptId ? '<span class="pill pill-green">Agenda</span>' : '<span class="pill pill-gray">Manual</span>';
   return `<div class="card table-wrap"><table>
     <thead><tr><th>${pending ? "Vencimento" : "Data"}</th><th>Descrição</th><th>Categoria</th><th>Forma</th><th>Origem</th><th>Situação</th><th class="num">Valor</th><th></th></tr></thead>
-    <tbody>${list.map((f) => `<tr>
+    <tbody>${list.map((f) => `<tr data-row data-search="${esc(clientById(f.clientId)?.name || "")}">
       <td>${fmtDate(f.paid ? f.paidAt || f.date : f.due)}</td>
       <td style="white-space:normal">${esc(f.desc)}${f.recurId ? ' <span class="muted" title="Recorrente">↻</span>' : ""}</td>
       <td class="muted">${esc(f.cat)}</td>
@@ -222,6 +222,7 @@ function renderCommissions(view) {
       <label class="muted">De <input type="date" id="comFrom" value="${comFilter.from}" /></label>
       <label class="muted">até <input type="date" id="comTo" value="${comFilter.to}" /></label>
       ${mine ? "" : `<select id="comPro"><option value="">Todas as profissionais</option>${S.pros.map((p) => `<option value="${p.id}" ${comFilter.pro === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`}
+      ${mine ? "" : searchHTML("comissoes", "Buscar profissional…", "[data-row]")}
     </div>
     <div class="stats">
       <div class="stat"><small>Itens comissionados</small><strong>${items.length}</strong></div>
@@ -231,7 +232,7 @@ function renderCommissions(view) {
     </div>
     <div class="card table-wrap"><table>
       <thead><tr><th>Profissional</th><th class="num">Itens</th><th class="num">Base</th><th class="num">Comissão</th><th class="num">Pago</th><th class="num">A pagar</th><th></th></tr></thead>
-      <tbody>${rows.map((r) => `<tr class="${comFilter.pro === r.p.id ? "row-active" : ""}">
+      <tbody>${rows.map((r) => `<tr data-row class="${comFilter.pro === r.p.id ? "row-active" : ""}">
         <td>${avatarHTML(r.p)}<b>${esc(r.p.name)}</b> <span class="muted">${r.p.commission || 0}%</span></td>
         <td class="num">${r.count}</td><td class="num">${money(r.base)}</td><td class="num"><b>${money(r.value)}</b></td>
         <td class="num">${money(r.paid)}</td><td class="num">${r.due > 0.009 ? `<b style="color:var(--red)">${money(r.due)}</b>` : '<span class="pill pill-green">Em dia</span>'}</td>

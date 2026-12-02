@@ -384,9 +384,10 @@ function renderWaitlist(view) {
   const list = [...S.waitlist].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.createdAt.localeCompare(b.createdAt));
   view.innerHTML = `
     <p class="muted" style="margin-bottom:1rem">Clientes que querem um horário que não estava disponível. Quando surgir uma vaga, clique em <b>Agendar</b>.</p>
+    ${list.length ? `<div class="toolbar">${searchHTML("espera", "Buscar cliente, serviço ou profissional…", "[data-row]")}</div>` : ""}
     ${list.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Cliente</th><th>Telefone</th><th>Serviço</th><th>Profissional</th><th>Data desejada</th><th>Período</th><th>Obs.</th><th></th></tr></thead>
-      <tbody>${list.map((w) => `<tr>
+      <tbody>${list.map((w) => `<tr data-row>
         <td><b>${esc(w.client)}</b></td>
         <td class="muted">${esc(w.phone) || "—"}</td>
         <td>${esc(serviceById(w.serviceId)?.name || "—")}</td>

@@ -260,6 +260,7 @@ function setValue(name, value) {
   const el = $(`[name="${name}"]`, $("#modalForm"));
   if (!el) return;
   el.value = value;
+  el._ssRefresh?.();
   const chips = $(`[data-chips="${name}"]`);
   if (chips) $$("button", chips).forEach((b) => b.classList.toggle("active", b.dataset.value === String(value)));
 }
@@ -285,7 +286,7 @@ function openForm(cfg) {
   $("#modal").classList.add("open");
   $("#modal").setAttribute("aria-hidden", "false");
   cfg.onOpen?.();
-  setTimeout(() => $("input:not([type=hidden]), select", $("#modalBody"))?.focus(), 60);
+  setTimeout(() => $("input:not([type=hidden]):not([type=file]), .ss-btn, select:not(.ss-native), textarea", $("#modalBody"))?.focus(), 60);
 }
 function closeModal() {
   $("#modal").classList.remove("open");
@@ -360,6 +361,7 @@ function render(animate = false) {
   old.replaceWith(view);
   $("#topbarActions").innerHTML = "";
   VIEWS[currentView].render(view, routeParam);
+  document.dispatchEvent(new CustomEvent("luma:render", { detail: view }));
 }
 window.addEventListener("hashchange", route);
 

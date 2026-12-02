@@ -85,10 +85,11 @@ function renderComandas(view, id) {
     <div class="toolbar">
       ${tabsHTML("cmdTab", [["aberta", `Abertas (${open.length})`], ["fechada", "Fechadas"]], comandaTab)}
       ${comandaTab === "fechada" ? `<input type="date" id="cmdDate" value="${comandaDate}" />` : ""}
+      ${searchHTML("comandas", "Buscar por cliente, nº ou item…", ".cmd-card")}
     </div>
     ${list.length ? `<div class="cmd-grid">${list.sort((a, b) => b.number - a.number).map((c) => {
       const t = comandaTotals(c);
-      return `<button class="cmd-card ${c.status}" data-open="${c.id}">
+      return `<button class="cmd-card ${c.status}" data-open="${c.id}" data-search="#${c.number} ${esc(c.items.map((i) => proName(i.proId)).join(" "))}">
         <div class="cmd-top"><b>#${c.number}</b><span class="pill ${c.status === "aberta" ? "pill-amber" : "pill-green"}">${c.status === "aberta" ? "Aberta" : "Fechada"}</span></div>
         <strong class="cmd-client">${esc(c.clientName)}</strong>
         <span class="muted">${c.items.length} ${c.items.length === 1 ? "item" : "itens"} · ${fmtDateTime(c.openedAt)}</span>
@@ -183,6 +184,7 @@ function renderComandaEditor(view, c) {
             <span class="pill ${c.status === "aberta" ? "pill-amber" : c.status === "fechada" ? "pill-green" : "pill-gray"}">${{ aberta: "Aberta", fechada: "Fechada ✓", cancelada: "Cancelada" }[c.status]}</span>
           </div>
         </div>
+        ${editable ? `<div class="qp cmd-quick">${searchIcon}<input type="search" id="cmdQuick" placeholder="Buscar procedimento, produto ou pacote para adicionar…" autocomplete="off" /></div>` : ""}
         <div class="table-wrap"><table class="cmd-table">
           <thead><tr><th>Procedimento / produto</th><th>Profissional</th><th class="num">Qtd</th><th class="num">Valor</th><th class="num">Desconto</th><th class="num">Total</th><th></th></tr></thead>
           <tbody>${rows || `<tr><td colspan="7" class="empty">Nenhum item ainda. Adicione procedimentos ou produtos abaixo.</td></tr>`}</tbody>
@@ -284,15 +286,24 @@ function renderComandaEditor(view, c) {
       save();
     }
     if (b.dataset.add) {
-      const kind = b.dataset.add;
-      const opts = itemOptions(c, kind);
+      const opts = itemOptions(c, b.dataset.add);
       if (!opts.length) return toast("Nada disponível para adicionar");
-      const info = refInfo(kind, opts[0].value);
-      c.items.push({ id: uid(), kind, refId: opts[0].value, name: info.name, proId: lastProFor(c), proId2: "", qty: 1, unitPrice: kind === "pacote_uso" ? 0 : Number(info.price) || 0, discount: 0 });
-      save();
-      setTimeout(() => $(".cmd-table tbody tr:last-child [data-f=refId]")?.focus(), 30);
+      addItem(b.dataset.add, opts[0].value);
     }
   });
+  function addItem(kind, refId) {
+    const info = refInfo(kind, refId);
+    c.items.push({ id: uid(), kind, refId, name: info.name, proId: lastProFor(c), proId2: "", qty: 1, unitPrice: kind === "pacote_uso" ? 0 : Number(info.price) || 0, discount: 0 });
+    save();
+    setTimeout(() => { $(".cmd-table tbody tr:last-child")?.classList.add("just-added"); $("#cmdQuick")?.focus(); }, 30);
+  }
+  // busca rápida: digite e escolha para adicionar à comanda
+  quickPicker($("#cmdQuick"), () => [
+    ...itemOptions(c, "pacote_uso").map((o) => ({ kind: "pacote_uso", refId: o.value, label: o.label, tag: "Usar pacote", kindClass: "pacote_uso", thumb: thumbHTML(null, giftIcon), price: 0 })),
+    ...S.services.map((s) => ({ kind: "servico", refId: s.id, label: s.name, extra: `${s.cat || ""} · ${fmtDur(Number(s.dur))}`, tag: "Serviço", kindClass: "servico", thumb: thumbHTML(s, scissorsIcon), price: s.price })),
+    ...S.products.map((p) => ({ kind: "produto", refId: p.id, label: p.name, extra: `${num(p.qty, 3)} em estoque${p.brand ? " · " + p.brand : ""}`, tag: "Produto", kindClass: "produto", thumb: thumbHTML(p, bottleIcon), price: p.price || p.cost })),
+    ...(c.clientId ? S.packages.map((p) => ({ kind: "pacote_venda", refId: p.id, label: p.name, extra: `${p.sessions} sessões`, tag: "Vender pacote", kindClass: "pacote_venda", thumb: thumbHTML(p, giftIcon), price: p.price })) : []),
+  ], (it) => addItem(it.kind, it.refId));
   $("#cmdDate").addEventListener("change", (e) => { if (e.target.value) { c.date = e.target.value; persist(); } });
   $("#cmdNotes").addEventListener("change", (e) => { c.notes = e.target.value; persist(); });
   $("#cmdDisc").addEventListener("change", (e) => { c.discount = Number(e.target.value) || 0; save(); });

@@ -32,6 +32,12 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 **Cadastros**
 - Profissionais, serviços, **usuários com permissões** (Administração, Recepção, Profissional) e configurações.
 
+**Pesquisa**
+- **Busca geral** no topo (ou **Ctrl+K**): clientes (nome ou telefone), agendamentos, comandas (nº, cliente ou item), serviços, produtos, profissionais e pacotes, além de ações rápidas.
+- **Filtro instantâneo** nas listas: clientes, serviços, profissionais, estoque, comandas, pacotes, lista de espera, lembretes, financeiro, comissões e histórico da cliente. A tecla **/** vai direto para a busca da tela.
+- **Listas de escolha com pesquisa**: serviço, produto, profissional e outras listas longas viram caixas onde dá para digitar.
+- Na **comanda**, o campo "Buscar procedimento, produto ou pacote" adiciona o item com Enter.
+
 **Fotos**
 - Clientes, profissionais, usuários, produtos, serviços e pacotes podem ter foto: **tirar agora** (câmera) ou **escolher da galeria**. As fotos são reduzidas automaticamente para ocupar pouco espaço.
 
@@ -48,7 +54,7 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 - `index.html`, `landing.css`, `js/landing.js`: site de apresentação
 - `app.html`, `styles.css`, `auth.css`, `auth.js`: sistema e login
 - `plants.css`, `js/plants.js`: cena de plantas animadas (site e login)
-- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/gestao.js`, `js/cadastros.js`: módulos do sistema
+- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`: módulos do sistema
 
 ## Importante
 Os dados do sistema ficam salvos **no navegador do aparelho** onde ele é usado. Faça backup em *Configurações → Baixar backup*.

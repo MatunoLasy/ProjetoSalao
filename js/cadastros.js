@@ -13,9 +13,10 @@ function renderPros(view) {
       <div class="stat"><small>Atendimentos (mês)</small><strong>${S.appts.filter((a) => a.status === "concluido" && monthOf(a.date) === m).length}</strong></div>
       <div class="stat"><small>Comissões geradas (mês)</small><strong>${money(sum(items, (x) => x.value))}</strong></div>
     </div>
+    <div class="toolbar">${searchHTML("pros", "Buscar profissional, função ou telefone…", "[data-row]")}</div>
     <div class="card table-wrap"><table>
       <thead><tr><th>Profissional</th><th>Função</th><th>Telefone</th><th class="num">Comissão serviços</th><th class="num">Comissão produtos</th><th class="num">Comissão (mês)</th><th>Situação</th><th></th></tr></thead>
-      <tbody>${S.pros.map((p) => `<tr>
+      <tbody>${S.pros.map((p) => `<tr data-row data-search="${p.active ? "ativa" : "inativa"}">
         <td>${avatarHTML(p)}<b>${esc(p.name)}</b></td>
         <td>${esc(p.role) || '<span class="muted">—</span>'}</td>
         <td class="muted">${esc(p.phone) || "—"}</td>
@@ -68,16 +69,17 @@ function openPro(p = {}) {
 function renderServices(view) {
   topAction(`<button class="btn">${plusIcon}<span>Novo serviço</span></button>`, () => openService());
   const cats = [...new Set(S.services.map((s) => s.cat || "Outros"))];
-  view.innerHTML = cats.map((cat, idx) => `
+  view.innerHTML = (S.services.length ? `<div class="toolbar">${searchHTML("servicos", "Buscar serviço, categoria ou preço…", "[data-row]")}<span class="muted">${S.services.length} serviços</span></div>` : "") + cats.map((cat, idx) => `
+    <div data-search-group>
     <div class="section-title" style="margin-top:${idx ? "1.6rem" : 0}"><h2>${esc(cat)}</h2></div>
     <div class="card table-wrap"><table>
       <thead><tr><th>Serviço</th><th class="num">Duração</th><th class="num">Preço</th><th class="num">Comissão</th><th>Consome do estoque</th><th></th></tr></thead>
       <tbody>${S.services.filter((s) => (s.cat || "Outros") === cat).map((s) => `
-        <tr><td>${thumbHTML(s, scissorsIcon)}<b>${esc(s.name)}</b></td><td class="num">${fmtDur(Number(s.dur))}</td><td class="num">${money(s.price)}</td>
+        <tr data-row data-search="${esc(s.cat)}"><td>${thumbHTML(s, scissorsIcon)}<b>${esc(s.name)}</b></td><td class="num">${fmtDur(Number(s.dur))}</td><td class="num">${money(s.price)}</td>
         <td class="num">${s.commission !== "" && s.commission !== undefined ? `${s.commission}%` : '<span class="muted">padrão</span>'}</td>
         <td class="muted" style="white-space:normal">${(s.consumes || []).map((u) => { const p = productById(u.productId); return p ? `${num(u.amount)} ${esc(p.measure || "")} ${esc(p.name)}` : ""; }).filter(Boolean).join(", ") || "—"}</td>
         <td class="actions"><button class="btn btn-light btn-sm" data-edit="${s.id}">Editar</button></td></tr>`).join("")}
-      </tbody></table></div>`).join("") || emptyHTML("✂️", "Nenhum serviço cadastrado.");
+      </tbody></table></div></div>`).join("") || emptyHTML("✂️", "Nenhum serviço cadastrado.");
   view.addEventListener("click", (e) => { const b = e.target.closest("[data-edit]"); if (b) openService(serviceById(b.dataset.edit)); });
 }
 
@@ -128,9 +130,10 @@ function renderUsers(view) {
       <div class="card card-pad role-card"><b>🛎 Recepção</b><p class="muted">Agenda, clientes, comandas, caixa, lembretes, pacotes e estoque.</p></div>
       <div class="card card-pad role-card"><b>✂️ Profissional</b><p class="muted">Só a própria agenda e as próprias comissões.</p></div>
     </div>
+    ${users.length > 3 ? `<div class="toolbar">${searchHTML("users", "Buscar usuário…", "[data-row]")}</div>` : ""}
     <div class="card table-wrap"><table>
       <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Profissional vinculada</th><th></th></tr></thead>
-      <tbody>${users.map((u) => `<tr>
+      <tbody>${users.map((u) => `<tr data-row data-search="${esc(ROLES[u.role]?.label || "")}">
         <td>${avatarHTML(u)}<b>${esc(u.name || "—")}</b>${u.id === me.id ? ' <span class="pill pill-green">você</span>' : ""}</td>
         <td class="muted">${esc(u.email)}</td>
         <td><span class="pill ${u.role === "admin" ? "pill-green" : u.role === "recepcao" ? "pill-blue" : "pill-amber"}">${ROLES[u.role]?.label || u.role}</span></td>

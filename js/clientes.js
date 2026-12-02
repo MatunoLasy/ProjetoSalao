@@ -166,16 +166,17 @@ function renderClientDetail(view, c) {
       </div>
     </div>
 
+    ${appts.length || s.comandas.length ? `<div class="toolbar search-row">${searchHTML("ficha", "Buscar no histórico: serviço, produto, profissional, data…", "[data-hist]")}</div>` : ""}
     <div class="section-title"><h2>Histórico de atendimentos</h2></div>
     ${appts.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Data</th><th>Serviço</th><th>Profissional</th><th class="num">Valor</th><th>Situação</th></tr></thead>
-      <tbody>${appts.filter((a) => a.type !== "block").map((a) => `<tr><td>${fmtDate(a.date)} <span class="muted">${a.time}</span></td><td>${esc(a.serviceName)}</td><td>${esc(proName(a.proId))}</td>
+      <tbody>${appts.filter((a) => a.type !== "block").map((a) => `<tr data-hist><td>${fmtDate(a.date)} <span class="muted">${a.time}</span></td><td>${esc(a.serviceName)}</td><td>${esc(proName(a.proId))}</td>
         <td class="num">${money(a.price)}</td><td><span class="pill ${STATUS[a.status].pill}">${STATUS[a.status].label}</span></td></tr>`).join("")}</tbody></table></div>` : emptyHTML("📋", "Sem atendimentos ainda.")}
 
     <div class="section-title"><h2>Comandas</h2></div>
     ${s.comandas.length || openCmds.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Nº</th><th>Data</th><th>Procedimentos e produtos</th><th>Profissionais</th><th class="num">Total</th><th>Situação</th><th></th></tr></thead>
-      <tbody>${[...openCmds, ...[...s.comandas].reverse()].map((k) => `<tr><td>#${k.number}</td><td>${fmtDate(k.date)}</td>
+      <tbody>${[...openCmds, ...[...s.comandas].reverse()].map((k) => `<tr data-hist><td>#${k.number}</td><td>${fmtDate(k.date)}</td>
         <td style="white-space:normal">${k.items.map((i) => `${esc(i.name)}${i.qty > 1 ? ` ×${num(i.qty)}` : ""}`).join(", ") || "—"}</td>
         <td class="muted" style="white-space:normal">${[...new Set(k.items.map((i) => proName(i.proId)))].map(esc).join(", ")}</td>
         <td class="num">${money(k.status === "fechada" ? k.total : comandaTotals(k).total)}</td>
@@ -242,11 +243,12 @@ function renderReminders(view) {
   }
   view.innerHTML = `
     ${waStatusHTML()}
-    <div class="toolbar">${tabsHTML("remTab", [["amanha", "Confirmar amanhã"], ["hoje", "Hoje"], ["aniversario", "🎂 Aniversariantes"], ["ausente30", "Afastadas 30d"], ["ausente60", "60d"], ["ausente90", "90d"]], remindTab)}</div>
+    <div class="toolbar">${tabsHTML("remTab", [["amanha", "Confirmar amanhã"], ["hoje", "Hoje"], ["aniversario", "🎂 Aniversariantes"], ["ausente30", "Afastadas 30d"], ["ausente60", "60d"], ["ausente90", "90d"]], remindTab)}
+      ${searchHTML("lembretes", "Buscar cliente…", "[data-row]")}</div>
     <p class="muted" style="margin-bottom:1rem">${api ? "As mensagens saem direto pela API oficial, usando os modelos aprovados." : "Clique em <b>Enviar</b> para abrir o WhatsApp com a mensagem pronta."} ${remindTab.startsWith("ausente") ? "Mostra só clientes sem horário futuro marcado." : ""}</p>
     ${rows.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Cliente</th><th>Detalhes</th><th>Mensagem</th><th></th></tr></thead>
-      <tbody>${rows.map((r, i) => `<tr>
+      <tbody>${rows.map((r, i) => `<tr data-row>
         <td><b>${esc(r.name)}</b><br><small class="muted">${esc(r.phone) || "sem telefone"}</small></td>
         <td>${esc(r.info)}</td>
         <td class="msg-preview" title="${esc(r.text)}">${esc(r.text)}</td>
@@ -284,6 +286,7 @@ function renderPackages(view) {
       <div class="stat"><small>Sessões a realizar</small><strong>${sum(active, (p) => p.total - p.used)}</strong></div>
       <div class="stat pos"><small>Vendidos este mês</small><strong>${money(sum(sold.filter((p) => monthOf(p.soldAt) === monthOf(todayISO())), (p) => p.price))}</strong></div>
     </div>
+    ${S.packages.length || sold.length ? `<div class="toolbar">${searchHTML("pacotes", "Buscar pacote ou cliente…", ".pkg-card, [data-row]")}</div>` : ""}
     <div class="section-title" style="margin-top:0"><h2>Pacotes à venda</h2></div>
     ${S.packages.length ? `<div class="pkg-grid">${S.packages.map((p) => `
       <button class="pkg-card" data-edit="${p.id}">
@@ -295,7 +298,7 @@ function renderPackages(view) {
     <div class="section-title"><h2>Pacotes das clientes</h2></div>
     ${sold.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Cliente</th><th>Pacote</th><th>Compra</th><th>Validade</th><th>Uso</th><th class="num">Valor</th><th>Situação</th></tr></thead>
-      <tbody>${sold.map((p) => { const exp = p.expires && p.expires < todayISO(); const done = p.used >= p.total; return `<tr>
+      <tbody>${sold.map((p) => { const exp = p.expires && p.expires < todayISO(); const done = p.used >= p.total; return `<tr data-row>
         <td><a class="link" href="#clientes/${p.clientId}">${esc(clientById(p.clientId)?.name || "—")}</a></td><td>${esc(p.name)}</td><td>${fmtDate(p.soldAt)}</td><td>${p.expires ? fmtDate(p.expires) : "—"}</td>
         <td><div class="pkg-progress inline"><i style="width:${(p.used / p.total) * 100}%"></i></div> ${p.used}/${p.total}</td><td class="num">${money(p.price)}</td>
         <td><span class="pill ${done ? "pill-gray" : exp ? "pill-red" : "pill-green"}">${done ? "Concluído" : exp ? "Vencido" : "Ativo"}</span></td></tr>`; }).join("")}</tbody></table></div>` : emptyHTML("🛍", "Nenhum pacote vendido ainda.")}`;
