@@ -18,7 +18,7 @@ window.Plants = (() => {
     return { x, y, a: (Math.atan2(dy, dx) * 180) / Math.PI + 90 };
   }
 
-  function frond({ len = 370, pairs = 14, bend = 40, maxL = 70, w = 14, spread = 58, fill, rib = "rgba(216,243,220,.35)" }) {
+  function frond({ len = 370, pairs = 14, bend = 40, maxL = 70, w = 14, spread = 58, fill, rib = "rgba(208, 238, 249,.35)" }) {
     const p0 = [100, 400], p1 = [100 - bend * 0.6, 400 - len * 0.55], p2 = [100 + bend, 400 - len];
     let out = `<path d="M${p0}Q${p1} ${p2}" stroke="${rib}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     for (let i = 1; i <= pairs; i++) {
@@ -105,9 +105,9 @@ window.Plants = (() => {
   }
 
   const PALETTE = [
-    { fill: "url(#pg0)", light: "#2d6a4f" },
-    { fill: "url(#pg1)", light: "#95d5b2" },
-    { fill: "url(#pg2)", light: "#d8f3dc" },
+    { fill: "url(#pg0)", light: "#0b6d91" },
+    { fill: "url(#pg1)", light: "#70cbea" },
+    { fill: "url(#pg2)", light: "#d0eef9" },
   ];
 
   function plantSVG(type, layer) {
@@ -152,9 +152,9 @@ window.Plants = (() => {
     if (!scene || scene.childElementCount) return;
     const plants = opts.plants || PLANTS;
     let html = document.getElementById("pg0") ? "" : `<svg width="0" height="0" style="position:absolute"><defs>
-      <linearGradient id="pg0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0a2416"/><stop offset="1" stop-color="#1f5139"/></linearGradient>
-      <linearGradient id="pg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1b4332"/><stop offset=".6" stop-color="#40916c"/><stop offset="1" stop-color="#52b788"/></linearGradient>
-      <linearGradient id="pg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2d6a4f"/><stop offset=".55" stop-color="#52b788"/><stop offset="1" stop-color="#b7e4c7"/></linearGradient>
+      <linearGradient id="pg0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#04283a"/><stop offset="1" stop-color="#0a5676"/></linearGradient>
+      <linearGradient id="pg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#074a64"/><stop offset=".6" stop-color="#0e8bb6"/><stop offset="1" stop-color="#12a3d3"/></linearGradient>
+      <linearGradient id="pg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0b6d91"/><stop offset=".55" stop-color="#12a3d3"/><stop offset="1" stop-color="#a5dcf0"/></linearGradient>
     </defs></svg>`;
     [0, 1, 2].forEach((L) => {
       html += `<div class="layer layer-${L}" data-depth="${(L + 1) * 9}">`;
@@ -176,10 +176,10 @@ window.Plants = (() => {
     for (let i = 0; i < (opts.motes ?? 28); i++) {
       ph += `<span class="mote" style="left:${r(0, 100)}%;--s:${r(3, 8).toFixed(1)}px;--d:${r(12, 24).toFixed(1)}s;--delay:${-r(0, 24).toFixed(1)}s;--dx:${r(-60, 60).toFixed(0)}px"></span>`;
     }
-    const leafColors = ["#52b788", "#95d5b2", "#40916c", "#b7e4c7"];
+    const leafColors = ["#12a3d3", "#70cbea", "#0e8bb6", "#a5dcf0"];
     for (let i = 0; i < (opts.drifts ?? 9); i++) {
       ph += `<span class="drift" style="left:${r(5, 95)}%;--s:${r(14, 26).toFixed(0)}px;--d:${r(14, 26).toFixed(1)}s;--delay:${-r(0, 26).toFixed(1)}s;--dx:${r(-120, 120).toFixed(0)}px">
-        <svg viewBox="-12 -26 24 28"><path d="${leafD(24, 9)}" fill="${leafColors[i % 4]}"/><path d="M0 0V-22" stroke="rgba(0,0,0,.2)" stroke-width="1"/></svg></span>`;
+        <svg viewBox="-12 -26 24 28"><path d="${leafD(24, 9)}" fill="${leafColors[i % 4]}"/><path d="M0 0V-22" stroke="rgba(0, 0, 0,.2)" stroke-width="1"/></svg></span>`;
     }
     (opts.butterflies === false ? [] : [["fly1", 26, 0, "#f6d6d0", "#e9a79c"], ["fly2", 32, -12, "#fbe7c6", "#e6b65c"]]).forEach(([path, d, delay, c1, c2]) => {
       ph += `<span class="butterfly" style="--path:${path};--d:${d}s;--delay:${delay}s"><svg viewBox="-17 -15 34 30">

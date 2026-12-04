@@ -125,7 +125,7 @@
   $("#authPass").addEventListener("input", (e) => {
     if (mode !== "setup") return;
     const s = strength(e.target.value);
-    const lv = [["0%", "#c0533a", ""], ["25%", "#c0533a", "Fraca"], ["45%", "#d08a2f", "Razoável"], ["65%", "#b7a12f", "Boa"], ["85%", "#40916c", "Forte"], ["100%", "#2d6a4f", "Excelente"]][s];
+    const lv = [["0%", "#c0533a", ""], ["25%", "#c0533a", "Fraca"], ["45%", "#d08a2f", "Razoável"], ["65%", "#b7a12f", "Boa"], ["85%", "#0e8bb6", "Forte"], ["100%", "#0b6d91", "Excelente"]][s];
     const el = $("#strength i");
     el.style.setProperty("--p", e.target.value ? lv[0] : "0%");
     el.style.setProperty("--c", lv[1]);

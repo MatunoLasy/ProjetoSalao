@@ -65,8 +65,13 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 - `index.html`, `landing.css`, `js/landing.js`: site de apresentação
 - `app.html`, `styles.css`, `auth.css`, `auth.js`: sistema e login
 - `plants.css`, `js/plants.js`: cena de plantas animadas (site e login)
-- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`, `js/extras.js`: módulos do sistema
+- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`, `js/extras.js`, `js/backup.js`: módulos do sistema
+
+## Backup automático
+- **Cópias automáticas no aparelho**: a cada 30 minutos de uso e uma por dia, guardadas por 30 dias. Em *Configurações → Backup* dá para ver, baixar e **restaurar** qualquer cópia.
+- **Pasta do computador** (Chrome/Edge): escolha uma pasta uma vez e o sistema grava `LUMA-backup-mais-recente.json` a cada alteração, mais um arquivo por dia. Escolhendo a pasta do **Google Drive** ou **OneDrive**, a cópia vai para a nuvem sozinha. Depois que o navegador é fechado, ele pode pedir para reativar com um clique.
+- Em navegadores sem acesso a pastas (celular, Safari, Firefox), as cópias no aparelho continuam e o sistema lembra de baixar uma cópia uma vez por semana.
 
 ## Importante
-Os dados do sistema ficam salvos **no navegador do aparelho** onde ele é usado. Faça backup em *Configurações → Baixar backup*.
+Os dados do sistema ficam salvos **no navegador do aparelho** onde ele é usado. As cópias automáticas protegem contra erros, mas, se os dados do navegador forem apagados, só a pasta (ou um arquivo baixado) salva os dados.
 Cobrança automática, agendamento online pela cliente, envio automático de WhatsApp e dados compartilhados entre aparelhos **precisam de um servidor**.

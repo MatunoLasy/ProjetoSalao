@@ -116,9 +116,9 @@ function renderAgenda(view) {
     <div class="legend">
       <span><i style="background:var(--g100);border-color:var(--g600)"></i>Agendado</span>
       <span><i style="background:var(--blue-bg);border-color:var(--blue)"></i>Confirmado</span>
-      <span><i style="background:#e6efe8;border-color:var(--g800)"></i>Concluído</span>
+      <span><i style="background:#e4edf1;border-color:var(--g800)"></i>Concluído</span>
       <span><i style="background:var(--red-bg);border-color:var(--red)"></i>Faltou</span>
-      <span><i style="background:#eceee9;border-color:#9aa59d"></i>Bloqueado</span>
+      <span><i style="background:#e8edef;border-color:#95a4aa"></i>Bloqueado</span>
       <span class="muted">· ↻ recorrente · 🎁 sessão de pacote</span>
     </div>`;
 

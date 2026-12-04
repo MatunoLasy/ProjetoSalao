@@ -320,7 +320,7 @@ function celebrate(title, sub = "") {
   $(".celebrate")?.remove();
   const el = document.createElement("div");
   el.className = "celebrate";
-  const colors = ["#52b788", "#95d5b2", "#f6d6d0", "#fbe7c6", "#f3b7b0", "#d9a441", "#b7e4c7"];
+  const colors = ["#12a3d3", "#70cbea", "#f6d6d0", "#fbe7c6", "#f3b7b0", "#d9a441", "#a5dcf0"];
   let bits = "";
   for (let i = 0; i < 70; i++) {
     const leaf = i % 3 === 0;

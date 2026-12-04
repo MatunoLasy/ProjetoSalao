@@ -244,7 +244,8 @@ function renderConfig(view) {
 
       <div class="card card-pad">
         <h3>Backup dos dados</h3>
-        <p class="muted" style="margin-bottom:1rem">Tudo fica salvo <b>neste navegador, neste computador</b>. Faça backup toda semana e guarde o arquivo no Google Drive ou pendrive.</p>
+        <p class="muted" style="margin-bottom:.8rem">O backup é <b>automático</b>. Para ter uma cópia fora do aparelho, escolha uma pasta (de preferência a do Google Drive ou OneDrive).</p>
+        <div id="autoBackup" class="auto-backup"><p class="muted">Carregando…</p></div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
           <button class="btn" id="cfExport">⬇ Baixar backup</button>
           <label class="btn btn-light" style="cursor:pointer">⬆ Importar backup<input type="file" id="cfImport" accept="application/json,.json" hidden /></label>
@@ -285,23 +286,12 @@ function renderConfig(view) {
     if (err) return toast(err);
     render(); toast("Acesso atualizado 🔒");
   });
-  $("#cfExport").addEventListener("click", () => {
-    const copy = JSON.parse(JSON.stringify(S));
-    if (copy.settings?.whatsapp) copy.settings.whatsapp.token = ""; // o token não vai no arquivo
-    const blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `backup-salao-${todayISO()}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast("Backup baixado ✅");
-  });
+  $("#cfExport").addEventListener("click", downloadBackup);
   $("#cfImport").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const data = JSON.parse(await file.text());
-      if (!data || !Array.isArray(data.pros) || !Array.isArray(data.appts)) throw new Error("formato");
+      const data = parseBackup(await file.text());
       if (!confirm("Importar este backup vai substituir todos os dados atuais. Continuar?")) return;
       const keepToken = S.settings.whatsapp?.token;
       S = migrate(data);
