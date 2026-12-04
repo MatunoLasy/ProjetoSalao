@@ -19,6 +19,7 @@ function apptClash(proId, date, time, dur, ignoreId) {
 }
 
 function renderAgenda(view) {
+  topAction(`<button class="btn btn-light" title="Encaixe: próximos horários livres (E)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg><span>Encaixe</span></button>`, () => openEncaixe({ from: agendaDate < todayISO() ? todayISO() : agendaDate }));
   topAction(`<button class="btn btn-light"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Bloquear horário</span></button>`, () => openBlock({ date: agendaDate }));
   topAction(`<button class="btn">${plusIcon}<span>Novo agendamento</span></button>`, () => openAppointment({ date: agendaDate }));
 
@@ -49,6 +50,7 @@ function renderAgenda(view) {
         <span>Atendimentos <b>${expected.length}</b></span>
         <span>Concluídos <b>${done.length}</b></span>
         <span>Previsto <b>${money(sum(expected, (a) => a.price))}</b></span>
+        ${dayAppts.some((a) => a.status === "agendado") ? `<button class="chip-link confirm-all" id="confirmAll">✓ Confirmar todos <b>${dayAppts.filter((a) => a.status === "agendado").length}</b></button>` : ""}
         <a href="#espera" class="chip-link">⏳ Lista de espera <b>${waitToday}</b></a>
         ${mine ? "" : `<label class="chip-link"><input type="checkbox" id="onlyBusy" ${agendaOnlyBusy ? "checked" : ""}/> Só com horários</label>`}
       </div>
@@ -89,7 +91,7 @@ function renderAgenda(view) {
     const end = toTime(start + Number(a.dur));
     if (a.type === "block") {
       cells += `<button class="appt block ${span < 2 ? "short" : ""}" data-appt="${a.id}" style="grid-row:${r + 2} / span ${span};grid-column:${col + 2}" title="Bloqueado: ${esc(a.reason)}">
-        <b>🔒 ${esc(a.reason || "Bloqueado")}</b><span class="a-time">${a.time}–${end}</span></button>`;
+        <b>🔒 ${esc(a.reason || "Bloqueado")}</b><span class="a-time">${a.time}–${end}</span><i class="rz" data-rz></i></button>`;
       return;
     }
     const cl = clientById(a.clientId);
@@ -97,13 +99,15 @@ function renderAgenda(view) {
     cells += `<button class="appt st-${a.status} ${span < 2 ? "short" : ""}" data-appt="${a.id}"
       style="grid-row:${r + 2} / span ${span};grid-column:${col + 2};animation-delay:${i * 30}ms"
       title="${esc(a.client)} · ${esc(a.serviceName)} · ${a.time}–${end}${a.notes ? " · " + esc(a.notes) : ""}">
-      <b>${esc(a.client)}${cl && clientDebt(cl.id) > 0 ? ' <i class="dot-debt" title="Cliente com débito"></i>' : ""}</b>
+      <b>${esc(a.client)}</b>${tagsHTML(apptTags(a, cl))}
       <span class="a-time">${a.time}–${end}${a.recurId ? " ↻" : ""}${pkg}</span>
       <span class="a-svc">${esc(a.serviceName)}</span>
       <span class="a-status">${STATUS[a.status].label}${a.comandaId && a.status !== "concluido" ? " · comanda aberta" : ""}</span>
+      ${a.status !== "concluido" ? `<i class="rz" data-rz title="Arraste para mudar a duração"></i>` : ""}
     </button>`;
   });
 
+  if ((S.settings.closedDays || []).includes(fromISO(agendaDate).getDay())) html += `<div class="info-box closed-day">🌙 O salão costuma ficar <b>fechado</b> neste dia da semana (Configurações).</div>`;
   html += `
     <div class="grid-wrap" id="gridWrap">
       <div class="grid" id="grid" style="grid-template-columns:var(--time-w) repeat(${pros.length}, var(--col-w));
@@ -157,6 +161,7 @@ function renderAgenda(view) {
   });
   $("#printDay")?.addEventListener("click", () => window.print());
   $("#onlyBusy")?.addEventListener("change", (e) => { agendaOnlyBusy = e.target.checked; render(); });
+  $("#confirmAll")?.addEventListener("click", confirmAllDay);
 
   drawNowLine();
   if (isToday && !renderAgenda.scrolled) {

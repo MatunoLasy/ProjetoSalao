@@ -187,6 +187,10 @@ function renderConfig(view) {
           <div class="field full"><label>Nome do salão</label><input id="cfName" value="${esc(st.salonName)}" /></div>
           <div class="field"><label>Abre às</label><input type="time" id="cfOpen" value="${st.open}" step="900" /></div>
           <div class="field"><label>Fecha às</label><input type="time" id="cfClose" value="${st.close}" step="900" /></div>
+          <div class="field full"><label>Dias em que o salão fica fechado</label>
+            <div class="days-pick">${["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((d, i) => `<label><input type="checkbox" data-closed="${i}" ${(st.closedDays || []).includes(i) ? "checked" : ""}/><span>${d}</span></label>`).join("")}</div>
+            <span class="hint">O encaixe pula esses dias e a agenda mostra um aviso.</span></div>
+          <div class="field full"><label>Comemorar comandas a partir de (R$)</label><input type="number" id="cfBig" min="0" step="10" value="${st.bigTicket ?? 300}" /><span class="hint">0 = não comemorar. Metas batidas sempre são comemoradas. 🌸</span></div>
           <div class="field full"><label>Intervalo da grade da agenda</label>
             <select id="cfStep">${[15, 30, 60].map((m) => `<option value="${m}" ${Number(st.step) === m ? "selected" : ""}>${m} minutos</option>`).join("")}</select></div>
         </div>
@@ -259,6 +263,8 @@ function renderConfig(view) {
     if (!open || !close || toMin(close) <= toMin(open)) return toast("O horário de fechamento deve ser depois da abertura");
     Object.assign(st, {
       salonName: $("#cfName").value.trim() || "Meu Salão", open, close, step: Number($("#cfStep").value),
+      closedDays: $$("[data-closed]").filter((c) => c.checked).map((c) => Number(c.dataset.closed)),
+      bigTicket: Number($("#cfBig").value) || 0,
       loyalty: { enabled: $("#cfLoyal").checked, pointsPerReal: Number($("#cfPts").value) || 0, realPerPoint: Number($("#cfPtVal").value) || 0 },
       fees: { "Cartão de débito": Number($("#cfFeeD").value) || 0, "Cartão de crédito": Number($("#cfFeeC").value) || 0 },
       commissionAfterFees: $("#cfAfterFee").checked,

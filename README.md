@@ -38,6 +38,17 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 - **Listas de escolha com pesquisa**: serviço, produto, profissional e outras listas longas viram caixas onde dá para digitar.
 - Na **comanda**, o campo "Buscar procedimento, produto ou pacote" adiciona o item com Enter.
 
+**Facilidades**
+- **Arrastar na agenda**: arraste o atendimento para outro horário ou profissional e puxe a borda de baixo para mudar a duração (no celular, segure um instante antes de arrastar).
+- **Etiquetas** nos agendamentos: 1ª vez, VIP (escreva VIP nas etiquetas da cliente), 🎂 aniversário, Débito e Pacote.
+- **Confirmar todos** os horários do dia com um clique (agenda e lembretes).
+- **Encaixe inteligente**: escolha o serviço e veja os próximos horários livres de todas as profissionais.
+- **Metas** do salão e de cada profissional, editáveis a qualquer momento, com uma planta que cresce e floresce ao bater a meta.
+- **Comemorações** quando uma meta é batida ou entra uma comanda grande.
+- **Desfazer** em qualquer alteração (botão no aviso ou Ctrl+Z).
+- **Tour** de boas-vindas e lista de **primeiros passos**.
+- **Ajuda (?)** em cada tela e **atalhos de teclado**: N novo agendamento, C comanda, E encaixe, B bloquear, T hoje, ← → trocar o dia, / buscar na tela, Ctrl+K busca geral.
+
 **Fotos**
 - Clientes, profissionais, usuários, produtos, serviços e pacotes podem ter foto: **tirar agora** (câmera) ou **escolher da galeria**. As fotos são reduzidas automaticamente para ocupar pouco espaço.
 
@@ -54,7 +65,7 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 - `index.html`, `landing.css`, `js/landing.js`: site de apresentação
 - `app.html`, `styles.css`, `auth.css`, `auth.js`: sistema e login
 - `plants.css`, `js/plants.js`: cena de plantas animadas (site e login)
-- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`: módulos do sistema
+- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`, `js/extras.js`: módulos do sistema
 
 ## Importante
 Os dados do sistema ficam salvos **no navegador do aparelho** onde ele é usado. Faça backup em *Configurações → Baixar backup*.

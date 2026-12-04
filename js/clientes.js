@@ -226,6 +226,12 @@ function renderReminders(view) {
   const api = waApiOn();
   const pending = rows.filter((r) => r.phone && !r.sent);
   if (isAdmin()) topAction(`<button class="btn btn-light">Editar mensagens</button>`, () => go("config"));
+  const toConfirm = rows.filter((r) => r.appt && r.appt.status === "agendado");
+  if (toConfirm.length) topAction(`<button class="btn btn-light">✓ <span>Confirmar todos (${toConfirm.length})</span></button>`, () => {
+    toConfirm.forEach((r) => { r.appt.status = "confirmado"; });
+    persist(); render();
+    toast(`✓ ${toConfirm.length} horário(s) confirmado(s)`);
+  });
   if (api && pending.length) topAction(`<button class="btn">${waIcon}<span>Enviar todos (${pending.length})</span></button>`, async () => {
     if (!confirm(`Enviar ${pending.length} mensagem(ns) pelo WhatsApp agora?`)) return;
     let ok = 0, fail = 0;

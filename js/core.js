@@ -30,7 +30,7 @@ const CATS_OUT = ["Produtos", "Aluguel", "Água / Luz / Internet", "Comissões /
 const ROLES = {
   admin: { label: "Administração", views: "*" },
   recepcao: { label: "Recepção", views: ["agenda", "espera", "clientes", "comandas", "caixa", "lembretes", "pacotes", "estoque"] },
-  profissional: { label: "Profissional", views: ["agenda", "comissoes"] },
+  profissional: { label: "Profissional", views: ["agenda", "comissoes", "metas"] },
 };
 
 const DEFAULT_TEMPLATES = {
@@ -68,12 +68,16 @@ const initials = (n) => String(n || "?").trim().split(/\s+/).map((p) => p[0]).sl
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const digits = (s) => String(s || "").replace(/\D/g, "");
 
-function toast(msg) {
+function toast(msg, opts = {}) {
   const t = $("#toast");
-  t.textContent = msg;
+  // logo depois de salvar algo, o aviso oferece "Desfazer"
+  const action = opts.action || (!opts.noUndo && Date.now() - (persist.at || 0) < 120 && UNDO.length ? "Desfazer" : "");
+  const onAction = opts.onAction || undoLast;
+  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button">${esc(action)}</button>` : ""}`;
+  if (action) t.querySelector("button").onclick = () => { t.classList.remove("show"); onAction(); };
   t.classList.add("show");
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => t.classList.remove("show"), 2800);
+  toast.t = setTimeout(() => t.classList.remove("show"), opts.duration || (action ? 6000 : 2800));
 }
 
 function waLink(phone, text) {
@@ -93,6 +97,8 @@ function defaultSettings() {
     fees: { "Cartão de débito": 1.5, "Cartão de crédito": 3.5 },
     commissionAfterFees: false,
     templates: { ...DEFAULT_TEMPLATES },
+    closedDays: [],
+    bigTicket: 300,
   };
 }
 
@@ -111,6 +117,8 @@ function defaultState() {
     packages: [],
     clientPackages: [],
     waitlist: [],
+    goals: { salon: 0, pros: {} },
+    onboard: { tourDone: false, dismissed: false, servicesReviewed: false, waVisited: false, celebrated: false },
     seq: { comanda: 0 },
   };
 }
@@ -125,6 +133,9 @@ function migrate(s) {
   s.settings.fees = { ...defaultSettings().fees, ...s.settings.fees };
   s.settings.templates = { ...DEFAULT_TEMPLATES, ...s.settings.templates };
   s.seq = { comanda: 0, ...s.seq };
+  s.goals = { salon: 0, pros: {}, ...s.goals };
+  s.onboard = { ...d.onboard, ...s.onboard };
+  if (!Array.isArray(s.settings.closedDays)) s.settings.closedDays = [];
   s.services.forEach((x) => { if (!Array.isArray(x.consumes)) x.consumes = []; if (x.commission === undefined) x.commission = ""; });
   s.pros.forEach((p) => { if (p.productCommission === undefined) p.productCommission = 0; });
   s.finance.forEach((f) => { if (f.paid === undefined) { f.paid = true; f.paidAt = f.date; } if (!f.due) f.due = f.date; });
@@ -148,10 +159,28 @@ function load() {
 
 let S = load();
 
+// Histórico de alterações para "Desfazer" (Ctrl+Z)
+const UNDO = [];
+let lastSaved = JSON.stringify(S);
+
 function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }
-  catch (e) { toast("⚠️ Não foi possível salvar neste navegador"); }
+  const json = JSON.stringify(S);
+  if (json !== lastSaved) { UNDO.push(lastSaved); if (UNDO.length > 25) UNDO.shift(); persist.at = Date.now(); }
+  lastSaved = json;
+  try { localStorage.setItem(STORAGE_KEY, json); }
+  catch (e) { toast("⚠️ Não foi possível salvar neste navegador", { noUndo: true }); }
   updateChrome();
+}
+
+function undoLast() {
+  if (!UNDO.length) return toast("Nada para desfazer", { noUndo: true });
+  S = migrate(JSON.parse(UNDO.pop()));
+  lastSaved = JSON.stringify(S);
+  try { localStorage.setItem(STORAGE_KEY, lastSaved); } catch (e) { /* ignora */ }
+  updateChrome();
+  closeModal?.();
+  render();
+  toast("Desfeito ↩", { noUndo: true });
 }
 
 const proById = (id) => S.pros.find((p) => p.id === id);
@@ -289,6 +318,7 @@ function openForm(cfg) {
   setTimeout(() => $("input:not([type=hidden]):not([type=file]), .ss-btn, select:not(.ss-native), textarea", $("#modalBody"))?.focus(), 60);
 }
 function closeModal() {
+  if ($("#modal").contains(document.activeElement)) document.activeElement.blur();
   $("#modal").classList.remove("open");
   $("#modal").setAttribute("aria-hidden", "true");
   modalCfg = null;
