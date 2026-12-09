@@ -778,3 +778,4 @@ tr.just-added td { animation: flash 1.2s var(--ease); }
 .kb-rule-line input { width: 90px; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 10px; font-weight: 600; }
 .kb-rule-list { margin: 0 0 1rem 1.1rem; display: grid; gap: .4rem; color: var(--text); }
 @media (max-width: 600px) { .kb-hero { flex-wrap: wrap; } .kb-hero-rule { margin-left: 0; } }
+.kind-kb { background: #fff3cf; color: #8a6400; }

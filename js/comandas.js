@@ -160,7 +160,7 @@ function renderComandaEditor(view, c) {
     const total = i.qty * i.unitPrice - (Number(i.discount) || 0);
     return `<tr data-item="${i.id}" class="item-row">
       <td class="it-name">${thumbHTML(info.obj, info.icon)}
-        <div><span class="kind kind-${i.kind}">${ITEM_KINDS[i.kind]}</span>
+        <div><span class="kind kind-${i.kashback ? "kb" : i.kind}">${i.kashback ? "Kash Back · cortesia" : ITEM_KINDS[i.kind]}</span>
         ${editable ? `<select data-f="refId">${opts.map((o) => `<option value="${o.value}" ${o.value === i.refId ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>` : `<b>${esc(i.name)}</b>`}</div></td>
       <td class="it-pro">${editable ? proSel(i.proId, "proId") : esc(proName(i.proId))}
         ${i.kind === "servico" || i.kind === "pacote_uso" ? (editable ? proSel(i.proId2, "proId2", true) : i.proId2 ? `<small class="muted">+ ${esc(proName(i.proId2))}</small>` : "") : ""}</td>

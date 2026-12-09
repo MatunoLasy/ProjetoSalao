@@ -112,7 +112,7 @@ const CHECKOUT_ANUAL = "";  // plano anual: R$ 1.920/ano (sem reembolso em caso 
     ["💰", "Financeiro", "Contas a pagar e a receber, despesas mensais e fluxo de caixa."],
     ["📦", "Estoque fracionado", "O serviço consome o produto e o estoque baixa sozinho."],
     ["🎁", "Pacotes", "Venda pacotes de sessões com validade e acompanhe o uso."],
-    ["🪙", "Kash Back", "Cada real pago vira ponto para trocar por produtos da sua lista."],
+    ["🪙", "Kash Back", "Cada real pago vira ponto para trocar por serviços do salão."],
     ["💬", "WhatsApp", "Confirmação, aniversário e retorno de clientes com mensagens prontas."],
     ["📊", "Relatórios", "Faturamento por dia, por profissional e serviço, e lucro do mês."],
     ["👥", "Equipe", "Acessos de administração, recepção e profissional."],

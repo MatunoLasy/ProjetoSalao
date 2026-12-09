@@ -2,7 +2,7 @@
    Kash Back
    - Clientes se cadastram no programa
    - Tudo o que a cliente paga vira pontos
-   - Os pontos são trocados por produtos da lista de troca
+   - Os pontos são trocados por SERVIÇOS da lista de troca
    ========================================================= */
 const coinIcon = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.8-1.5-1.3-2.8-1.3-1.7 0-2.8.8-2.8 2s1.1 1.7 2.8 2.1 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.4 0-2.4-.5-2.9-1.4M12 6.5v11"/></svg>`;
 
@@ -13,8 +13,16 @@ const KB = () => {
   if (!d.members) d.members = {};
   if (!Array.isArray(d.moves)) d.moves = [];
   if (!Array.isArray(d.rewards)) d.rewards = [];
+  // a troca é só por serviços: itens antigos sem serviço tentam achar um pelo nome, senão saem
+  if (d.rewards.some((r) => !r.serviceId)) {
+    d.rewards = d.rewards.map((r) => (r.serviceId ? r : { ...r, serviceId: S.services.find((x) => norm(x.name) === norm(r.name))?.id || "" })).filter((r) => r.serviceId);
+    d.rewards.forEach((r) => delete r.productId);
+  }
   return d;
 };
+const rwService = (r) => serviceById(r.serviceId);
+const rwName = (r) => rwService(r)?.name || r.name || "Serviço";
+const rwThumb = (r) => thumbHTML(r.photo ? r : rwService(r), scissorsIcon, "kb-photo");
 const kbMember = (clientId) => !!(clientId && KB().members[clientId]);
 const kbPoints = (clientId) => Math.round(sum(KB().moves.filter((m) => m.clientId === clientId), (m) => m.points));
 const kbEarn = (value) => Math.floor((Number(value) || 0) * (Number(KB().pointsPerReal) || 0));
@@ -54,7 +62,7 @@ function renderKashback(view) {
   const usedMonth = -sum(kb.moves.filter((m) => m.type === "resgate" && monthOf(m.date) === month), (m) => m.points);
 
   if (kbTab === "clientes") topAction(`<button class="btn">${plusIcon}<span>Cadastrar cliente</span></button>`, () => openKbEnroll());
-  if (kbTab === "produtos" && isAdmin()) topAction(`<button class="btn">${plusIcon}<span>Novo produto para troca</span></button>`, () => openKbReward());
+  if (kbTab === "produtos" && isAdmin()) topAction(`<button class="btn">${plusIcon}<span>Adicionar serviço para troca</span></button>`, () => openKbReward());
 
   let body = "";
   if (kbTab === "clientes") {
@@ -76,24 +84,24 @@ function renderKashback(view) {
               ${isAdmin() ? `<button class="btn btn-light btn-sm" data-adjust="${c.id}" title="Ajustar pontos">±</button>` : ""}</td>
           </tr>`; }).join("")}</tbody></table></div>`
       : `<div class="card kb-empty"><span class="kb-coin">${coinIcon}</span><h3>Nenhuma cliente no Kash Back ainda</h3>
-          <p class="muted">Cadastre as clientes que quiserem participar. A cada pagamento elas ganham pontos para trocar por produtos.</p>
+          <p class="muted">Cadastre as clientes que quiserem participar. A cada pagamento elas ganham pontos para trocar por serviços.</p>
           <button class="btn" data-enroll>${plusIcon} Cadastrar a primeira cliente</button></div>`;
   } else if (kbTab === "produtos") {
-    const list = [...kb.rewards].sort((a, b) => a.points - b.points);
+    const list = [...kb.rewards].sort((x, y) => x.points - y.points);
     body = list.length ? `
-      <div class="toolbar">${searchHTML("kb-produtos", "Buscar produto para troca…", ".kb-card")}</div>
-      <div class="kb-grid">${list.map((r) => { const p = productById(r.productId); const out = p && Number(p.qty) < 1; return `
-        <div class="kb-card ${r.active === false ? "off" : ""} ${out ? "out" : ""}">
-          ${thumbHTML(r, giftIcon, "kb-photo")}
-          <b>${esc(r.name)}</b>
+      <div class="toolbar">${searchHTML("kb-servicos", "Buscar serviço para troca…", ".kb-card")}</div>
+      <div class="kb-grid">${list.map((r) => { const svc = rwService(r); return `
+        <div class="kb-card ${r.active === false ? "off" : ""}">
+          ${rwThumb(r)}
+          <b>${esc(rwName(r))}</b>
           ${r.desc ? `<small class="muted">${esc(r.desc)}</small>` : ""}
           <span class="kb-price">${coinIcon}${fmtPts(r.points)}</span>
-          <small class="muted">${p ? (out ? "⚠ Sem estoque" : `Estoque: ${num(p.qty, 0)}`) : "Sem controle de estoque"}${r.active === false ? " · pausado" : ""}</small>
+          <small class="muted">${svc ? `Vale ${money(svc.price)} · ${fmtDur(Number(svc.dur))}` : "Serviço excluído do cadastro"}${r.active === false ? " · pausado" : ""}</small>
           ${isAdmin() ? `<div class="kb-card-actions"><button class="btn btn-light btn-sm" data-edit-reward="${r.id}">Editar</button><button class="btn btn-danger btn-sm" data-del-reward="${r.id}">Excluir</button></div>` : ""}
         </div>`; }).join("")}</div>`
-      : `<div class="card kb-empty"><span class="kb-coin">${giftIcon}</span><h3>Nenhum produto para troca</h3>
-          <p class="muted">Monte a lista de prêmios: ex. “Hidratação grátis — 300 pontos”, “Esmalte — 80 pontos”.</p>
-          ${isAdmin() ? `<button class="btn" data-new-reward>${plusIcon} Adicionar produto</button>` : ""}</div>`;
+      : `<div class="card kb-empty"><span class="kb-coin">${scissorsIcon}</span><h3>Nenhum serviço para troca</h3>
+          <p class="muted">Escolha quais serviços podem ser trocados por pontos: ex. “Corte — 300 pontos”, “Esmaltação — 80 pontos”.</p>
+          ${isAdmin() ? `<button class="btn" data-new-reward>${plusIcon} Adicionar serviço</button>` : ""}</div>`;
   } else if (kbTab === "historico") {
     const list = [...kb.moves].sort((a, b) => b.at - a.at);
     body = list.length ? `
@@ -115,7 +123,8 @@ function renderKashback(view) {
         <li>Os pontos entram quando a <b>comanda é fechada</b>, pelo valor pago (Pix, dinheiro e cartão).</li>
         <li><b>Fiado</b> vira pontos quando for pago, e <b>crédito antecipado</b> vira pontos na compra.</li>
         <li>Se a comanda for editada ou reaberta, os pontos dela são refeitos.</li>
-        <li>Os pontos são trocados pelos produtos da lista <b>Produtos para troca</b>.</li>
+        <li>Os pontos são trocados pelos <b>serviços</b> da lista <b>Serviços para troca</b> (corte, esmaltação…).</li>
+        <li>Trocando dentro de uma comanda aberta, o serviço entra nela como <b>cortesia (R$ 0)</b>.</li>
       </ul>
       <p class="muted">Exemplo: com ${num(kb.pointsPerReal, 2)} ponto(s) por real, uma comanda de R$ 150,00 rende <b>${fmtPts(kbEarn(150))}</b>.</p>
       ${isAdmin() ? `<button class="btn" id="kbSaveRate">Salvar regra</button>` : ""}</div>`;
@@ -133,7 +142,7 @@ function renderKashback(view) {
       <div class="stat"><small>Ganhos este mês</small><strong>${num(earnedMonth, 0)}</strong></div>
       <div class="stat"><small>Trocados este mês</small><strong>${num(usedMonth, 0)}</strong></div>
     </div>
-    <div class="toolbar">${tabsHTML("kbTab", [["clientes", `Clientes cadastradas (${members.length})`], ["produtos", `Produtos para troca (${kb.rewards.length})`], ["historico", "Histórico"], ["regras", "Regras"]], kbTab)}</div>
+    <div class="toolbar">${tabsHTML("kbTab", [["clientes", `Clientes cadastradas (${members.length})`], ["produtos", `Serviços para troca (${kb.rewards.length})`], ["historico", "Histórico"], ["regras", "Regras"]], kbTab)}</div>
     ${body}`;
 
   $("#kbTab").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { kbTab = b.dataset.v; render(); } });
@@ -153,9 +162,9 @@ function renderKashback(view) {
     if (b.dataset.editReward) openKbReward(kb.rewards.find((r) => r.id === b.dataset.editReward));
     if (b.dataset.delReward) {
       const r = kb.rewards.find((x) => x.id === b.dataset.delReward);
-      if (!confirm(`Excluir “${r.name}” da lista de troca?`)) return;
+      if (!confirm(`Excluir “${rwName(r)}” da lista de troca?`)) return;
       kb.rewards = kb.rewards.filter((x) => x.id !== r.id);
-      persist(); render(); toast("Produto excluído da lista de troca");
+      persist(); render(); toast("Serviço excluído da lista de troca");
     }
   });
 }
@@ -193,30 +202,35 @@ function kbLeave(clientId) {
   toast(`${c?.name} saiu do Kash Back`);
 }
 
-// ---------------- Produtos para troca ----------------
+// ---------------- Serviços para troca ----------------
 function openKbReward(r = {}) {
   const kb = KB();
   const editing = !!r.id;
+  if (!S.services.length) return toast("Cadastre serviços primeiro (menu Serviços)");
+  const used = new Set(kb.rewards.filter((x) => x.id !== r.id).map((x) => x.serviceId));
+  const options = S.services.filter((x) => !used.has(x.id)).map((x) => ({ value: x.id, label: `${x.name} · ${money(x.price)}` }));
+  if (!options.length) return toast("Todos os serviços já estão na lista de troca");
+  const suggest = (id) => Math.round((Number(serviceById(id)?.price) || 0) * (Number(kb.pointsPerReal) || 1) * 5 / 10) * 10; // sugestão: ~5 visitas do valor
+  const first = r.serviceId || options[0].value;
   openForm({
-    title: editing ? "Editar produto para troca" : "Novo produto para troca",
-    values: { photo: r.photo, name: r.name, points: r.points ?? "", desc: r.desc, productId: r.productId || "", active: r.active === false ? "0" : "1" },
+    title: editing ? "Editar serviço para troca" : "Adicionar serviço para troca",
+    values: { serviceId: first, points: r.points ?? suggest(first), desc: r.desc, active: r.active === false ? "0" : "1" },
     fields: [
-      { name: "photo", label: "Foto", type: "photo", round: false, fallback: () => giftIcon },
-      { name: "name", label: "Nome do produto ou serviço", required: true, full: true, placeholder: "Ex.: Hidratação grátis, Esmalte, Escova" },
-      { name: "points", label: "Pontos necessários", type: "number", min: 1, step: "1", required: true },
+      { name: "serviceId", label: "Serviço", type: "select", full: true, options, hint: "Só serviços do cadastro (corte, esmaltação, escova…)" },
+      { name: "points", label: "Pontos necessários", type: "number", min: 1, step: "1", required: true, hint: "Sugestão: o valor do serviço × 5 (a cliente troca depois de algumas visitas)" },
       { name: "active", label: "Situação", type: "select", options: [{ value: "1", label: "Disponível para troca" }, { value: "0", label: "Pausado" }] },
-      { name: "productId", label: "Baixar do estoque (opcional)", type: "select", full: true, options: () => [{ value: "", label: "Não controlar estoque" }, ...S.products.map((p) => ({ value: p.id, label: `${p.name} (${num(p.qty, 0)} em estoque)` }))], hint: "Se escolher um produto, cada troca tira 1 unidade do estoque" },
-      { name: "desc", label: "Descrição", type: "textarea", full: true },
+      { name: "desc", label: "Observação (opcional)", type: "textarea", full: true, placeholder: "Ex.: válido de terça a quinta" },
     ],
+    onChange(name, v) { if (name === "serviceId" && !editing) setValue("points", suggest(v.serviceId)); },
     onSave(v) {
       if (!(Number(v.points) > 0)) { markError("points"); return false; }
-      const data = { photo: v.photo, name: v.name, points: Math.round(Number(v.points)), desc: v.desc, productId: v.productId, active: v.active === "1" };
-      if (editing) Object.assign(kb.rewards.find((x) => x.id === r.id), data); else kb.rewards.push({ id: uid(), ...data });
+      const data = { serviceId: v.serviceId, name: serviceById(v.serviceId)?.name || "", points: Math.round(Number(v.points)), desc: v.desc, active: v.active === "1" };
+      if (editing) { const x = kb.rewards.find((y) => y.id === r.id); delete x.photo; Object.assign(x, data); } else kb.rewards.push({ id: uid(), ...data });
       persist(); render();
-      toast("Produto para troca salvo 🎁");
+      toast("Serviço para troca salvo ✂️");
     },
     onDelete: editing ? () => {
-      if (!confirm(`Excluir “${r.name}” da lista de troca?`)) return false;
+      if (!confirm(`Excluir “${rwName(r)}” da lista de troca?`)) return false;
       kb.rewards = kb.rewards.filter((x) => x.id !== r.id);
       persist(); render();
     } : null,
@@ -228,44 +242,45 @@ function openKbRedeem(clientId, comandaId = "") {
   const kb = KB();
   const c = clientById(clientId);
   const pts = kbPoints(clientId);
-  const list = kb.rewards.filter((r) => r.active !== false).sort((a, b) => a.points - b.points);
+  const list = kb.rewards.filter((r) => r.active !== false && rwService(r)).sort((a, b) => a.points - b.points);
+  const cmd = comandaById(comandaId);
+  const inCmd = cmd && cmd.status === "aberta";
   openForm({
     title: `Trocar pontos · ${c.name}`,
     wide: true,
-    fields: [{ type: "html", html: `
-      <div class="kb-balance">${avatarHTML(c)}<div><small>Saldo disponível</small><b>${coinIcon}${fmtPts(pts)}</b></div></div>
+    fields: [{ type: "html", html: `<div id="kbRedeemBox">
+      <div class="kb-balance">${avatarHTML(c)}<div><small>Saldo disponível</small><b>${coinIcon}${fmtPts(pts)}</b></div>
+        <span class="muted" style="margin-left:auto;font-size:.82rem;max-width:240px">${inCmd ? `O serviço trocado entra na comanda #${cmd.number} como cortesia.` : "Troque por um serviço do salão."}</span></div>
       ${list.length ? `<div class="kb-grid small">${list.map((r) => {
-        const p = productById(r.productId);
-        const noStock = p && Number(p.qty) < 1;
-        const can = pts >= r.points && !noStock;
+        const can = pts >= r.points;
         return `<div class="kb-card ${can ? "" : "locked"}">
-          ${thumbHTML(r, giftIcon, "kb-photo")}
-          <b>${esc(r.name)}</b>
+          ${rwThumb(r)}
+          <b>${esc(rwName(r))}</b>
+          <small class="muted">Vale ${money(rwService(r).price)}</small>
           <span class="kb-price">${coinIcon}${fmtPts(r.points)}</span>
           ${can ? `<button type="button" class="btn btn-sm" data-take="${r.id}">Trocar</button>`
-            : `<small class="muted">${noStock ? "Sem estoque" : `Faltam ${fmtPts(r.points - pts)}`}</small>
+            : `<small class="muted">Faltam ${fmtPts(r.points - pts)}</small>
                <div class="kb-mini-bar"><i style="width:${Math.min(100, (pts / r.points) * 100)}%"></i></div>`}
-        </div>`; }).join("")}</div>` : `<p class="muted">Nenhum produto disponível para troca. ${isAdmin() ? `<a class="link" href="#kashback" data-go-rewards>Cadastrar produtos →</a>` : ""}</p>`}` }],
+        </div>`; }).join("")}</div>` : `<p class="muted">Nenhum serviço disponível para troca. ${isAdmin() ? `<a class="link" href="#kashback" data-go-rewards>Escolher serviços →</a>` : ""}</p>`}</div>` }],
     cancelLabel: "Fechar",
     onOpen() {
-      $("#modalBody").addEventListener("click", (e) => {
+      // ouvinte no conteúdo desta janela (some junto quando ela é fechada)
+      $("#kbRedeemBox").addEventListener("click", (e) => {
         if (e.target.closest("[data-go-rewards]")) { kbTab = "produtos"; closeModal(); return; }
         const b = e.target.closest("[data-take]");
         if (!b) return;
         const r = kb.rewards.find((x) => x.id === b.dataset.take);
         if (kbPoints(clientId) < r.points) return toast("Pontos insuficientes");
-        if (!confirm(`Trocar ${fmtPts(r.points)} por “${r.name}”?`)) return;
-        const p = productById(r.productId);
-        if (p) {
-          if (Number(p.qty) < 1) return toast("Sem estoque");
-          p.qty = round2(Number(p.qty) - 1);
-          S.moves.push({ id: uid(), date: todayISO(), productId: p.id, productName: p.name, type: "uso", qty: 1, total: 0, note: `Kash Back · ${c.name}` });
+        const svc = rwService(r);
+        if (!confirm(`Trocar ${fmtPts(r.points)} por “${svc.name}”?${inCmd ? "\n\nO serviço entra na comanda como cortesia (R$ 0)." : ""}`)) return;
+        if (inCmd) {
+          cmd.items.push({ id: uid(), kind: "servico", refId: svc.id, name: `${svc.name} (Kash Back)`, proId: cmd.items.slice(-1)[0]?.proId || activePros()[0]?.id || "", proId2: "", qty: 1, unitPrice: 0, discount: 0, kashback: true });
         }
-        kbAddMove({ clientId, type: "resgate", points: -r.points, rewardId: r.id, comandaId, desc: r.name });
+        kbAddMove({ clientId, type: "resgate", points: -r.points, rewardId: r.id, serviceId: svc.id, comandaId, desc: svc.name });
         persist();
         closeModal();
         render();
-        celebrate(`${c.name.split(" ")[0]} trocou por ${r.name}!`, `Saldo: ${fmtPts(kbPoints(clientId))}`);
+        celebrate(`${c.name.split(" ")[0]} ganhou ${svc.name}!`, `Saldo: ${fmtPts(kbPoints(clientId))}`);
       });
     },
   });

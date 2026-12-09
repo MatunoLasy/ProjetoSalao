@@ -28,9 +28,9 @@ const CHECKOUT_ANUAL = "https://link-do-plano-anual";
 - **Lembretes & WhatsApp**: confirmação, aniversário e retorno, com mensagens editáveis.
 
 **Kash Back** (programa de pontos)
-- Aba própria com **clientes cadastradas** no programa, **produtos para troca** (adicionar, editar, excluir, com foto e opção de baixar do estoque), **histórico** e **regras**.
+- Aba própria com **clientes cadastradas** no programa, **serviços para troca** (só serviços do cadastro, como corte e esmaltação; adicionar, editar e excluir), **histórico** e **regras**.
 - Tudo o que a cliente cadastrada paga vira pontos (padrão: R$ 1 = 1 ponto). Fiado vira pontos quando é pago, e crédito antecipado, na compra.
-- Na comanda e na ficha da cliente aparecem o saldo e os botões **Trocar pontos** e **Extrato**.
+- Na comanda e na ficha da cliente aparecem o saldo e os botões **Trocar pontos** e **Extrato**. Trocando dentro de uma comanda aberta, o serviço entra nela como cortesia (R$ 0).
 
 **Gestão**
 - **Financeiro**: contas a pagar e a receber, recorrência, pagamento parcial e fluxo de caixa.
