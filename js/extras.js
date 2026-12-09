@@ -481,10 +481,11 @@ const HELP = {
   espera: ["Clientes aguardando uma vaga.", ["Use Agendar quando abrir um horário: a cliente sai da lista sozinha.", "O botão do WhatsApp avisa que surgiu vaga."]],
   comandas: ["Onde o atendimento é fechado e pago.", ["Digite no campo de busca para adicionar procedimento, produto ou pacote.", "Tudo é editável na linha: profissional, assistente, quantidade, valor e desconto.", "Comanda fechada pode ser editada: tudo é refeito ao fechar de novo."]],
   caixa: ["Controle do dinheiro na gaveta.", ["Abra o caixa no início do dia.", "Sangria = retirada · Suprimento = reforço.", "No fechamento, conte o dinheiro: o sistema mostra a diferença."]],
-  clientes: ["Cadastro e histórico de cada cliente.", ["Na ficha: comandas, pacotes, débitos, créditos e pontos.", "Use o filtro para achar aniversariantes e clientes sumidas.", "Escreva VIP nas etiquetas para destacar na agenda."]],
+  clientes: ["Cadastro e histórico de cada cliente.", ["Na ficha: comandas, pacotes, débitos, créditos e Kash Back.", "Use o filtro para achar aniversariantes e clientes sumidas.", "Escreva VIP nas etiquetas para destacar na agenda."]],
   lembretes: ["Mensagens prontas para o WhatsApp.", ["Confirmar amanhã: envie o lembrete e marque como confirmado.", "Conecte a API oficial para enviar direto e automático."]],
   financeiro: ["Receitas, despesas e contas.", ["Comandas fechadas entram sozinhas.", "Use A receber para cobrar fiados e A pagar para as contas do mês.", "Despesas fixas: use Repetir mensalmente."]],
   comissoes: ["Quanto cada profissional tem a receber.", ["Escolha o período e clique em Detalhar.", "Pagar registra a saída no financeiro."]],
+  kashback: ["Programa de pontos: cada real pago vira ponto.", ["Cadastre as clientes que quiserem participar.", "Os pontos entram sozinhos ao fechar a comanda (e quando um fiado é pago).", "Em Produtos para troca, adicione ou exclua o que pode ser trocado por pontos.", "Na comanda e na ficha da cliente aparece o saldo e o botão Trocar pontos."]],
   metas: ["Metas do mês do salão e de cada profissional.", ["A plantinha cresce conforme o faturamento e floresce ao bater a meta. 🌸", "As metas podem ser mudadas a qualquer momento em Editar metas.", "“Faltam R$ X/dia” mostra quanto precisa por dia para chegar lá."]],
   estoque: ["Produtos e quantidades.", ["Informe o conteúdo por unidade (ex.: 1000 ml) para o estoque baixar sozinho pelos serviços.", "O − e o + ajustam uma unidade."]],
   pacotes: ["Pacotes de sessões.", ["Crie o pacote aqui e venda pela comanda.", "Cada sessão usada é descontada na comanda."]],
@@ -492,7 +493,7 @@ const HELP = {
   profissionais: ["Equipe do salão.", ["Defina a comissão de serviços e de produtos.", "Inativas saem da agenda, mas o histórico fica."]],
   servicos: ["Serviços, preços e duração.", ["A comissão específica do serviço vale mais que a da profissional.", "Em Produtos consumidos, diga quanto o serviço gasta do estoque."]],
   usuarios: ["Quem pode entrar no sistema.", ["Recepção não vê financeiro nem relatórios.", "Profissional vê só a própria agenda, comissões e metas."]],
-  config: ["Dados do salão e preferências.", ["Horários, dias fechados, fidelidade, taxas de cartão e mensagens.", "Faça backup toda semana."]],
+  config: ["Dados do salão e preferências.", ["Horários, dias fechados, taxas de cartão e mensagens.", "Faça backup toda semana."]],
 };
 
 function openHelp() {

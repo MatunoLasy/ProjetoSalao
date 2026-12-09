@@ -24,6 +24,11 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 - **Clientes (CRM)**: ficha, histórico, anamnese, débitos, créditos, pontos, aniversariantes e clientes afastadas.
 - **Lembretes & WhatsApp**: confirmação, aniversário e retorno, com mensagens editáveis.
 
+**Kash Back** (programa de pontos)
+- Aba própria com **clientes cadastradas** no programa, **produtos para troca** (adicionar, editar, excluir, com foto e opção de baixar do estoque), **histórico** e **regras**.
+- Tudo o que a cliente cadastrada paga vira pontos (padrão: R$ 1 = 1 ponto). Fiado vira pontos quando é pago, e crédito antecipado, na compra.
+- Na comanda e na ficha da cliente aparecem o saldo e os botões **Trocar pontos** e **Extrato**.
+
 **Gestão**
 - **Financeiro**: contas a pagar e a receber, recorrência, pagamento parcial e fluxo de caixa.
 - **Comissões**: por profissional, serviço e produto; divisão; taxa de cartão; pagamento.
@@ -65,7 +70,7 @@ const CHECKOUT_URL = "https://seu-link-de-pagamento";
 - `index.html`, `landing.css`, `js/landing.js`: site de apresentação
 - `app.html`, `styles.css`, `auth.css`, `auth.js`: sistema e login
 - `plants.css`, `js/plants.js`: cena de plantas animadas (site e login)
-- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`, `js/extras.js`, `js/backup.js`: módulos do sistema
+- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/kashback.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`, `js/extras.js`, `js/backup.js`: módulos do sistema
 
 ## Backup automático
 - **Cópias automáticas no aparelho**: a cada 30 minutos de uso e uma por dia, guardadas por 30 dias. Em *Configurações → Backup* dá para ver, baixar e **restaurar** qualquer cópia.

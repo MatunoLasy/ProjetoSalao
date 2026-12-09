@@ -91,7 +91,7 @@ const CHECKOUT_URL = "";
   $("#phoneDots").innerHTML = screens.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
 
   // ---------------- Faixa ----------------
-  const words = ["Agenda", "Comandas", "Caixa", "Clientes", "WhatsApp", "Comissões", "Financeiro", "Estoque", "Pacotes", "Fidelidade", "Relatórios", "Lista de espera", "Usuários"];
+  const words = ["Agenda", "Comandas", "Caixa", "Clientes", "WhatsApp", "Comissões", "Financeiro", "Estoque", "Pacotes", "Kash Back", "Relatórios", "Lista de espera", "Usuários"];
   $("#ticker").innerHTML = [...words, ...words, ...words].map((w) => `<span>${w}</span>`).join("");
 
   // ---------------- Cartões horizontais ----------------
@@ -106,7 +106,7 @@ const CHECKOUT_URL = "";
     ["💰", "Financeiro", "Contas a pagar e a receber, despesas mensais e fluxo de caixa."],
     ["📦", "Estoque fracionado", "O serviço consome o produto e o estoque baixa sozinho."],
     ["🎁", "Pacotes", "Venda pacotes de sessões com validade e acompanhe o uso."],
-    ["🌿", "Fidelidade", "Pontos a cada compra que viram desconto na próxima visita."],
+    ["🪙", "Kash Back", "Cada real pago vira ponto para trocar por produtos da sua lista."],
     ["💬", "WhatsApp", "Confirmação, aniversário e retorno de clientes com mensagens prontas."],
     ["📊", "Relatórios", "Faturamento por dia, por profissional e serviço, e lucro do mês."],
     ["👥", "Equipe", "Acessos de administração, recepção e profissional."],

@@ -35,6 +35,7 @@ function renderClients(view, id) {
     away30: (r) => away(r, 30), away60: (r) => away(r, 60), away90: (r) => away(r, 90),
     debt: (r) => r.debt > 0,
     credit: (r) => Number(r.c.credit) > 0,
+    kb: (r) => kbMember(r.c.id),
   };
   const list = rows.filter(filters[clientFilter.f] || filters.all)
     .filter((r) => !clientFilter.q || norm(r.c.name).includes(norm(clientFilter.q)) || digits(r.c.phone).includes(digits(clientFilter.q) || "§"))
@@ -44,19 +45,20 @@ function renderClients(view, id) {
     <div class="stats">
       <div class="stat"><small>Clientes cadastradas</small><strong>${S.clients.length}</strong></div>
       <div class="stat"><small>Novas este mês</small><strong>${S.clients.filter((c) => monthOf(c.createdAt || "") === monthOf(todayISO())).length}</strong></div>
+      <div class="stat"><small>No Kash Back</small><strong>${Object.keys(KB().members).length}</strong></div>
       <div class="stat"><small>Aniversariantes do mês</small><strong>🎂 ${rows.filter((r) => birthdayThisMonth(r.c)).length}</strong></div>
       <div class="stat ${rows.some((r) => r.debt > 0) ? "neg" : ""}"><small>Com débito (fiado)</small><strong>${money(sum(rows, (r) => r.debt))}</strong></div>
     </div>
     <div class="toolbar">
       <input type="search" id="cliQ" placeholder="Buscar por nome ou telefone…" value="${esc(clientFilter.q)}" style="min-width:240px" />
       <select id="cliF">
-        ${[["all", "Todas"], ["birthday", "🎂 Aniversariantes do mês"], ["away30", "Sem vir há 30+ dias"], ["away60", "Sem vir há 60+ dias"], ["away90", "Sem vir há 90+ dias"], ["debt", "Com débito"], ["credit", "Com crédito"]]
+        ${[["all", "Todas"], ["birthday", "🎂 Aniversariantes do mês"], ["away30", "Sem vir há 30+ dias"], ["away60", "Sem vir há 60+ dias"], ["away90", "Sem vir há 90+ dias"], ["debt", "Com débito"], ["credit", "Com crédito"], ["kb", "No Kash Back"]]
           .map(([v, l]) => `<option value="${v}" ${clientFilter.f === v ? "selected" : ""}>${l}</option>`).join("")}
       </select>
       <span class="muted">${list.length} cliente(s)</span>
     </div>
     ${list.length ? `<div class="card table-wrap"><table>
-      <thead><tr><th>Cliente</th><th>Telefone</th><th>Última visita</th><th class="num">Visitas</th><th class="num">Total gasto</th><th class="num">Saldo</th>${S.settings.loyalty.enabled ? '<th class="num">Pontos</th>' : ""}<th></th></tr></thead>
+      <thead><tr><th>Cliente</th><th>Telefone</th><th>Última visita</th><th class="num">Visitas</th><th class="num">Total gasto</th><th class="num">Saldo</th><th class="num">Kash Back</th><th></th></tr></thead>
       <tbody>${list.map(({ c, s, debt }) => `<tr>
         <td><a class="link" href="#clientes/${c.id}">${avatarHTML(c)}<b>${esc(c.name)}</b></a>${birthdayThisMonth(c) ? " 🎂" : ""}</td>
         <td class="muted">${esc(c.phone) || "—"}</td>
@@ -64,7 +66,7 @@ function renderClients(view, id) {
         <td class="num">${s.visits}</td>
         <td class="num">${money(s.spent)}</td>
         <td class="num">${debt > 0 ? `<span class="pill pill-red">− ${money(debt)}</span>` : Number(c.credit) > 0 ? `<span class="pill pill-blue">+ ${money(c.credit)}</span>` : "—"}</td>
-        ${S.settings.loyalty.enabled ? `<td class="num">${num(c.points, 0)}</td>` : ""}
+        <td class="num">${kbMember(c.id) ? `<span class="kb-pts sm">${coinIcon}${num(kbPoints(c.id), 0)}</span>` : '<span class="muted">—</span>'}</td>
         <td class="actions">${c.phone ? `<a class="btn btn-light btn-sm" target="_blank" rel="noopener" href="${waLink(c.phone, `Olá, ${c.name.split(" ")[0]}! `)}">${waIcon}</a>` : ""}
           <a class="btn btn-light btn-sm" href="#clientes/${c.id}">Ficha</a></td>
       </tr>`).join("")}</tbody></table></div>` : emptyHTML("👩", S.clients.length ? "Nenhuma cliente encontrada com esse filtro." : "Nenhuma cliente cadastrada. Elas também são criadas automaticamente ao agendar.")}`;
@@ -149,9 +151,10 @@ function renderClientDetail(view, c) {
       <div class="stat"><small>Última visita</small><strong>${s.last ? fmtShort(s.last) : "—"}</strong></div>
       <div class="stat ${debt > 0 ? "neg" : ""}"><small>Débito</small><strong>${money(debt)}</strong></div>
       <div class="stat"><small>Crédito</small><strong>${money(c.credit)}</strong></div>
-      ${S.settings.loyalty.enabled ? `<div class="stat"><small>Pontos 🌿</small><strong>${num(c.points, 0)}</strong></div>` : ""}
+      <div class="stat"><small>Kash Back</small><strong>${kbMember(c.id) ? fmtPts(kbPoints(c.id)) : "—"}</strong></div>
       <div class="stat ${s.missed ? "neg" : ""}"><small>Faltas</small><strong>${s.missed}</strong></div>
     </div>
+    <div style="margin-bottom:1rem">${kbClientBox(c)}</div>
     ${openCmds.map((k) => `<a class="open-cmd" href="#comandas/${k.id}"><span class="pill pill-amber">Comanda aberta</span>
       <b>#${k.number}</b><span class="muted">${k.items.map((i) => esc(i.name)).join(", ") || "sem itens"}</span><b class="oc-total">${money(comandaTotals(k).total)}</b><span class="btn btn-sm">Abrir e editar →</span></a>`).join("")}
     ${s.next ? `<div class="info-box" style="margin-bottom:1rem">📅 Próximo horário: <b>${fmtLongDate(s.next.date)} às ${s.next.time}</b> · ${esc(s.next.serviceName)} com ${esc(proName(s.next.proId))}</div>` : ""}

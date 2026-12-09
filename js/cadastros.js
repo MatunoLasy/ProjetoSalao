@@ -196,15 +196,6 @@ function renderConfig(view) {
         </div>
       </div>
 
-      <div class="card card-pad">
-        <h3>Fidelidade 🌿</h3>
-        <div class="modal-body" style="padding:0">
-          <div class="field full"><label class="check"><input type="checkbox" id="cfLoyal" ${st.loyalty.enabled ? "checked" : ""}/> Ativar programa de pontos</label></div>
-          <div class="field"><label>Pontos por R$ 1 gasto</label><input type="number" id="cfPts" min="0" step="0.1" value="${st.loyalty.pointsPerReal}" /></div>
-          <div class="field"><label>Cada ponto vale (R$)</label><input type="number" id="cfPtVal" min="0" step="0.01" value="${st.loyalty.realPerPoint}" /></div>
-          <p class="hint full">Ex.: 1 ponto por real e cada ponto valendo R$ 0,05 → gastou R$ 200, ganhou R$ 10 de desconto para usar na comanda.</p>
-        </div>
-      </div>
 
       <div class="card card-pad">
         <h3>Taxas de cartão e comissão</h3>
@@ -266,7 +257,6 @@ function renderConfig(view) {
       salonName: $("#cfName").value.trim() || "Meu Salão", open, close, step: Number($("#cfStep").value),
       closedDays: $$("[data-closed]").filter((c) => c.checked).map((c) => Number(c.dataset.closed)),
       bigTicket: Number($("#cfBig").value) || 0,
-      loyalty: { enabled: $("#cfLoyal").checked, pointsPerReal: Number($("#cfPts").value) || 0, realPerPoint: Number($("#cfPtVal").value) || 0 },
       fees: { "Cartão de débito": Number($("#cfFeeD").value) || 0, "Cartão de crédito": Number($("#cfFeeC").value) || 0 },
       commissionAfterFees: $("#cfAfterFee").checked,
       templates: { reminder: $("#cfTplR").value, birthday: $("#cfTplB").value, inactive: $("#cfTplI").value },

@@ -14,7 +14,7 @@ const ITEM_KINDS = { servico: "Serviço", produto: "Produto", pacote_venda: "Ven
 function comandaTotals(c) {
   const subtotal = round2(sum(c.items, (i) => i.qty * i.unitPrice - (Number(i.discount) || 0)));
   const discount = round2(c.discountType === "%" ? (subtotal * (Number(c.discount) || 0)) / 100 : Number(c.discount) || 0);
-  const pointsValue = round2((Number(c.pointsUsed) || 0) * Number(S.settings.loyalty.realPerPoint || 0));
+  const pointsValue = 0;
   const total = round2(Math.max(0, subtotal - discount - pointsValue));
   const paid = round2(sum(c.payments, (p) => p.value));
   return { subtotal, discount, pointsValue, total, paid, remaining: round2(total - paid) };
@@ -25,7 +25,7 @@ function newComanda(clientId) {
   S.seq.comanda = (S.seq.comanda || 0) + 1;
   const c = {
     id: uid(), number: S.seq.comanda, clientId: cl?.id || "", clientName: cl?.name || "Cliente avulsa", date: todayISO(),
-    status: "aberta", items: [], payments: [], discount: 0, discountType: "R$", pointsUsed: 0, notes: "", openedAt: Date.now(),
+    status: "aberta", items: [], payments: [], discount: 0, discountType: "R$", notes: "", openedAt: Date.now(),
   };
   S.comandas.push(c);
   return c;
@@ -145,7 +145,6 @@ function renderComandaEditor(view, c) {
   const editable = c.status === "aberta";
   const cl = clientById(c.clientId);
   const t = comandaTotals(c);
-  const loyalty = S.settings.loyalty;
   const pkgs = cl ? S.clientPackages.filter((p) => p.clientId === cl.id && p.used < p.total && (!p.expires || p.expires >= todayISO())) : [];
   const methods = [...PAYMENTS, ...(cl ? [PAY_FIADO] : []), ...(cl && Number(cl.credit) > 0 ? [PAY_CREDIT] : [])];
   const pros = S.pros.filter((p) => p.active || c.items.some((i) => i.proId === p.id || i.proId2 === p.id));
@@ -209,9 +208,9 @@ function renderComandaEditor(view, c) {
             <div class="mini-stats">
               ${clientDebt(cl.id) > 0 ? `<span class="pill pill-red">Débito ${money(clientDebt(cl.id))}</span>` : ""}
               ${Number(cl.credit) > 0 ? `<span class="pill pill-blue">Crédito ${money(cl.credit)}</span>` : ""}
-              ${loyalty.enabled ? `<span class="pill pill-green">🌿 ${num(cl.points, 0)} pontos</span>` : ""}
               ${pkgs.length ? `<span class="pill pill-amber">${pkgs.length} pacote(s)</span>` : ""}
             </div>` : `<p class="muted">Cliente avulsa (sem cadastro)</p>`}
+          ${kbClientBox(cl, c.id)}
           ${editable ? `<button class="btn btn-light btn-sm" id="changeClient" style="margin-top:.6rem">Trocar cliente</button>` : ""}
         </div>
 
@@ -221,7 +220,6 @@ function renderComandaEditor(view, c) {
             <div><span>Subtotal</span><b>${money(t.subtotal)}</b></div>
             <div><span>Desconto ${editable ? `<span class="inline-inputs"><input type="number" id="cmdDisc" min="0" step="0.01" value="${Number(c.discount) || ""}" placeholder="0"/>
               <select id="cmdDiscType"><option ${c.discountType === "R$" ? "selected" : ""}>R$</option><option ${c.discountType === "%" ? "selected" : ""}>%</option></select></span>` : ""}</span><b>− ${money(t.discount)}</b></div>
-            ${loyalty.enabled && cl ? `<div><span>Pontos ${editable ? `<span class="inline-inputs"><input type="number" id="cmdPoints" min="0" max="${num(cl.points, 0)}" step="1" value="${Number(c.pointsUsed) || ""}" placeholder="0"/></span>` : `(${c.pointsUsed || 0})`}</span><b>− ${money(t.pointsValue)}</b></div>` : ""}
             <div class="total-line"><span>Total</span><b>${money(t.total)}</b></div>
           </div>
           <div class="pays">${c.payments.map((p, i) => `<div class="pay"><span>${esc(p.method)}</span>
@@ -237,14 +235,14 @@ function renderComandaEditor(view, c) {
           ${editable ? `<button class="btn btn-big" id="closeCmd" ${c.items.length ? "" : "disabled"}>✓ Fechar comanda</button>
             <button class="btn btn-danger btn-sm" id="cancelCmd" style="margin-top:.5rem;width:100%">Cancelar comanda</button>`
           : c.status === "fechada" && canEditClosed() ? `<button class="btn btn-big" id="reopenCmd">✎ Editar comanda</button>
-            ${c.pointsEarned ? `<p class="muted" style="font-size:.78rem;margin-top:.5rem">Cliente ganhou ${c.pointsEarned} pontos nesta comanda.</p>` : ""}` : ""}
+            ${c.cbEarned ? `<p class="muted" style="font-size:.78rem;margin-top:.5rem">🪙 Ganhou ${fmtPts(c.cbEarned)} de Kash Back nesta comanda.</p>` : ""}` : ""}
         </div>
       </div>
     </div>`;
 
   if (!editable) {
     $("#reopenCmd")?.addEventListener("click", () => {
-      if (!confirm("Editar esta comanda? Ela volta a ficar aberta: os lançamentos, o estoque, os pacotes, os pontos e as comissões desta comanda são desfeitos e refeitos quando você fechar de novo.")) return;
+      if (!confirm("Editar esta comanda? Ela volta a ficar aberta: os lançamentos, o estoque, os pacotes, os pontos de Kash Back e as comissões desta comanda são desfeitos e refeitos quando você fechar de novo.")) return;
       revertComanda(c); c.status = "aberta"; c.closedAt = null; c.editedAt = Date.now(); persist(); render(); toast("Comanda aberta para edição ✎");
     });
     return;
@@ -308,13 +306,6 @@ function renderComandaEditor(view, c) {
   $("#cmdNotes").addEventListener("change", (e) => { c.notes = e.target.value; persist(); });
   $("#cmdDisc").addEventListener("change", (e) => { c.discount = Number(e.target.value) || 0; save(); });
   $("#cmdDiscType").addEventListener("change", (e) => { c.discountType = e.target.value; save(); });
-  $("#cmdPoints")?.addEventListener("change", (e) => {
-    let p = Math.max(0, Math.floor(Number(e.target.value) || 0));
-    p = Math.min(p, Math.floor(Number(cl.points) || 0));
-    const maxBy = Math.floor((t.subtotal - t.discount) / (Number(loyalty.realPerPoint) || 1));
-    c.pointsUsed = Math.min(p, maxBy);
-    save();
-  });
   $$("[data-payedit]", view).forEach((inp) => inp.addEventListener("change", () => {
     const v = round2(inp.value);
     if (v > 0) c.payments[Number(inp.dataset.payedit)].value = v; else c.payments.splice(Number(inp.dataset.payedit), 1);
@@ -335,7 +326,6 @@ function renderComandaEditor(view, c) {
       c.clientId = nc?.id || ""; c.clientName = nc?.name || "Cliente avulsa";
       c.payments = c.payments.filter((p) => nc || (p.method !== PAY_FIADO && p.method !== PAY_CREDIT));
       c.items = c.items.filter((i) => i.kind !== "pacote_uso" || S.clientPackages.find((x) => x.id === i.refId)?.clientId === c.clientId);
-      c.pointsUsed = 0;
       save();
     },
   }));
@@ -381,7 +371,7 @@ function closeComanda(c) {
     addFinance({
       type: "in", date: c.date, value: p.value, method: p.method === PAY_FIADO ? "" : p.method, comandaId: c.id, clientId: c.clientId, source: "comanda",
       cat: c.items.every((i) => i.kind === "pacote_venda") ? "Pacotes" : hasService ? "Serviços" : "Venda de produtos",
-      desc: p.method === PAY_FIADO ? `Fiado · ${desc}` : desc, paid: p.method !== PAY_FIADO, due: p.method === PAY_FIADO ? addDays(c.date, 30) : c.date,
+      desc: p.method === PAY_FIADO ? `Fiado · ${desc}` : desc, paid: p.method !== PAY_FIADO, fiado: p.method === PAY_FIADO, due: p.method === PAY_FIADO ? addDays(c.date, 30) : c.date,
     });
   });
 
@@ -424,13 +414,11 @@ function closeComanda(c) {
     if (i.apptId) { const a = S.appts.find((x) => x.id === i.apptId); if (a) { fx.appts.push({ id: a.id, status: a.status }); a.status = "concluido"; a.comandaId = c.id; } }
   });
 
-  // fidelidade
-  if (cl && S.settings.loyalty.enabled) {
-    const earnBase = sum(payments.filter((p) => p.method !== PAY_CREDIT && p.method !== PAY_FIADO), (p) => p.value);
-    const earned = Math.floor(earnBase * Number(S.settings.loyalty.pointsPerReal || 0));
-    fx.points = earned - (Number(c.pointsUsed) || 0);
-    cl.points = Math.max(0, (Number(cl.points) || 0) + fx.points);
-    c.pointsEarned = earned;
+  // Kash Back: o que a cliente pagou (sem fiado e sem crédito) vira pontos
+  if (cl && kbMember(cl.id)) {
+    const paidNow = sum(payments.filter((p) => p.method !== PAY_CREDIT && p.method !== PAY_FIADO), (p) => p.value);
+    const pts = kbEarn(paidNow);
+    if (pts > 0) { kbAddMove({ clientId: cl.id, type: "ganho", points: pts, comandaId: c.id, desc: `Comanda #${c.number}` }); c.cbEarned = pts; }
   }
 
   c.effects = fx;
@@ -447,7 +435,7 @@ function revertComanda(c) {
   const cl = clientById(c.clientId);
   S.finance = S.finance.filter((f) => f.comandaId !== c.id);
   if (cl && fx.credit) cl.credit = round2(Number(cl.credit) + fx.credit);
-  if (cl && fx.points) cl.points = Math.max(0, (Number(cl.points) || 0) - fx.points);
+  if (S.cashback) S.cashback.moves = S.cashback.moves.filter((m) => !(m.comandaId === c.id && m.type === "ganho"));
   (fx.stock || []).forEach((s) => { const p = productById(s.productId); if (p) p.qty = Math.round((Number(p.qty) + s.qty) * 1000) / 1000; });
   S.moves = S.moves.filter((m) => m.comandaId !== c.id);
   S.clientPackages = S.clientPackages.filter((p) => !(fx.pkgCreated || []).includes(p.id));
@@ -456,7 +444,7 @@ function revertComanda(c) {
   c.items.forEach((i) => { delete i.commission; delete i.commissionBase; delete i.pct; });
   c.effects = null;
   c.paymentsNet = null;
-  c.pointsEarned = 0;
+  c.cbEarned = 0;
 }
 
 function printReceipt(c) {
@@ -471,7 +459,7 @@ function printReceipt(c) {
     ${c.items.map((i) => `<div class="r"><span>${num(i.qty)}x ${esc(i.name)}</span><span>${money(i.qty * i.unitPrice - (Number(i.discount) || 0))}</span></div><small>${esc(proName(i.proId))}</small>`).join("")}
     <hr><div class="r"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
     ${t.discount ? `<div class="r"><span>Desconto</span><span>- ${money(t.discount)}</span></div>` : ""}
-    ${t.pointsValue ? `<div class="r"><span>Pontos</span><span>- ${money(t.pointsValue)}</span></div>` : ""}
+    ${c.cbEarned ? `<div class="r"><span>Kash Back</span><span>+${c.cbEarned} pts</span></div>` : ""}
     <div class="r"><b>TOTAL</b><b>${money(t.total)}</b></div><hr>
     ${c.payments.map((p) => `<div class="r"><span>${esc(p.method)}</span><span>${money(p.value)}</span></div>`).join("")}
     ${c.change > 0 ? `<div class="r"><span>Troco</span><span>${money(c.change)}</span></div>` : ""}

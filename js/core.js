@@ -29,7 +29,7 @@ const CATS_OUT = ["Produtos", "Aluguel", "Água / Luz / Internet", "Comissões /
 
 const ROLES = {
   admin: { label: "Administração", views: "*" },
-  recepcao: { label: "Recepção", views: ["agenda", "espera", "clientes", "comandas", "caixa", "lembretes", "pacotes", "estoque"] },
+  recepcao: { label: "Recepção", views: ["agenda", "espera", "clientes", "kashback", "comandas", "caixa", "lembretes", "pacotes", "estoque"] },
   profissional: { label: "Profissional", views: ["agenda", "comissoes", "metas"] },
 };
 
@@ -93,7 +93,6 @@ function fillTemplate(tpl, vars) {
 function defaultSettings() {
   return {
     salonName: "Meu Salão", open: "08:00", close: "20:00", step: 30,
-    loyalty: { enabled: true, pointsPerReal: 1, realPerPoint: 0.05 },
     fees: { "Cartão de débito": 1.5, "Cartão de crédito": 3.5 },
     commissionAfterFees: false,
     templates: { ...DEFAULT_TEMPLATES },
@@ -118,6 +117,7 @@ function defaultState() {
     clientPackages: [],
     waitlist: [],
     goals: { salon: 0, pros: {} },
+    cashback: { pointsPerReal: 1, members: {}, moves: [], rewards: [] },
     onboard: { tourDone: false, dismissed: false, servicesReviewed: false, waVisited: false, celebrated: false },
     seq: { comanda: 0 },
   };
@@ -129,11 +129,12 @@ function migrate(s) {
   s = { ...d, ...s };
   s.settings = { ...defaultSettings(), ...s.settings };
   if (s.settings.salonName === "Folha Verde") s.settings.salonName = "Meu Salão"; // nome provisório antigo
-  s.settings.loyalty = { ...defaultSettings().loyalty, ...s.settings.loyalty };
   s.settings.fees = { ...defaultSettings().fees, ...s.settings.fees };
   s.settings.templates = { ...DEFAULT_TEMPLATES, ...s.settings.templates };
   s.seq = { comanda: 0, ...s.seq };
   s.goals = { salon: 0, pros: {}, ...s.goals };
+  s.cashback = { pointsPerReal: 1, members: {}, moves: [], rewards: [], ...s.cashback };
+  delete s.settings.loyalty; // o antigo "Fidelidade" foi substituído pelo Kash Back
   s.onboard = { ...d.onboard, ...s.onboard };
   if (!Array.isArray(s.settings.closedDays)) s.settings.closedDays = [];
   s.services.forEach((x) => { if (!Array.isArray(x.consumes)) x.consumes = []; if (x.commission === undefined) x.commission = ""; });
