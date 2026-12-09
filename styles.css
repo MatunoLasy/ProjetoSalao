@@ -563,7 +563,8 @@ mark { background: #fbe7a6; color: inherit; border-radius: 3px; padding: 0 1px; 
 .qp input:focus { outline: none; border-style: solid; border-color: var(--g500); background: #fff; box-shadow: 0 0 0 4px rgba(18, 163, 211,.15); }
 .qp-results { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 50px -20px rgba(5, 52, 74,.45); padding: .35rem; max-height: 340px; overflow-y: auto; animation: fadeUp .18s var(--ease); }
 .qp-item { display: flex; align-items: center; gap: .6rem; width: 100%; border: none; background: none; text-align: left; padding: .5rem .6rem; border-radius: 10px; }
-.qp-item > span:not(.kind):not(.thumb) { flex: 1; min-width: 0; }
+.qp-item > span:not(.kind):not(.thumb):not(.avatar-sm) { flex: 1; min-width: 0; }
+.qp-item .avatar-sm { flex: 0 0 32px; width: 32px; height: 32px; margin: 0; font-size: .7rem; }
 .qp-item b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qp-item small { display: block; color: var(--muted); font-size: .76rem; }
 .qp-item em { font-style: normal; font-weight: 600; color: var(--g800); white-space: nowrap; }
@@ -783,3 +784,38 @@ tr.just-added td { animation: flash 1.2s var(--ease); }
 .sub-card { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; border-left: 4px solid var(--g500); }
 .sub-card h3 { margin: .2rem 0 .3rem; }
 .sub-norefund { margin-top: .5rem; font-size: .82rem; color: #8a4b00; background: #fff4e5; border-radius: 10px; padding: .4rem .7rem; display: inline-block; }
+
+/* ================= Clientes: apelido, aniversário, endereço, relatório ================= */
+.cl-real { display: block; margin-left: 2.2rem; font-size: .74rem; }
+.cl-realname { color: var(--g700); font-size: .86rem; margin: -.1rem 0 .2rem; }
+.cl-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.cl-chip { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; padding: .3rem .7rem; border-radius: 999px; background: var(--g50); border: 1px solid var(--g100); color: var(--g900); }
+button.cl-chip { cursor: pointer; }
+button.cl-chip:hover { background: var(--g100); }
+.cl-chip em { font-style: normal; color: var(--g600); }
+.cl-chip.bday { background: #fdecef; border-color: #f6cdd6; }
+.cl-chip.bday.today { background: #fde4e1; animation: pulse 2s infinite; }
+.cl-chip.muted { color: var(--muted); }
+.form-sep { grid-column: 1 / -1; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--g700); font-weight: 600; border-top: 1px solid var(--line); padding-top: .8rem; margin-top: .2rem; }
+.report-bar { margin-top: 1rem; }
+.ct-tabs { margin-top: 1.2rem; }
+.ct-panel { animation: fadeUp .3s var(--ease); }
+.pay-sum { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .9rem; }
+.pay-sum span { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .8rem; min-width: 120px; }
+.pay-sum small { display: block; color: var(--muted); font-size: .72rem; }
+.pay-sum b { color: var(--g900); }
+.pay-sum .tot { background: var(--g50); border-color: var(--g200); }
+.print-only { display: none; }
+/* escolher cliente */
+.field { position: relative; }
+.client-pick .qp-results { top: auto; margin-top: 4px; position: absolute; left: 0; right: 0; top: 64px; }
+.picked { display: flex; align-items: center; gap: .6rem; margin-top: .45rem; padding: .5rem .6rem; border-radius: 12px; background: var(--g50); border: 1px solid var(--g100); font-size: .84rem; }
+.picked span { flex: 1; min-width: 0; }
+.picked small { display: block; }
+.picked .avatar-sm { width: 30px; height: 30px; font-size: .7rem; margin: 0; flex: 0 0 30px; }
+@media print {
+  body.print-report .ct-panel { display: block !important; page-break-inside: auto; margin-bottom: 1.2rem; }
+  body.print-report .print-only { display: block; font-size: 1.2rem; margin: 1rem 0 .5rem; }
+  body.print-report .ct-tabs, body.print-report .report-bar .seg, body.print-report .search-row, body.print-report .no-print, body.print-report .client-actions, body.print-report #onboard { display: none !important; }
+}
+.client-pick .qp-results { z-index: 30; }

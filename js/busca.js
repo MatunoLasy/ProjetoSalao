@@ -177,8 +177,8 @@ function globalResults(q) {
   const out = [];
   const add = (group, list) => { if (list.length) out.push({ group, list }); };
   const limit = q ? 6 : 4;
-  if (canView("clientes")) add("Clientes", S.clients.filter((c) => !q || matches(`${c.name} ${c.phone} ${c.email} ${c.tags}`, q)).slice(0, limit)
-    .map((c) => ({ label: c.name, extra: [c.phone, clientDebt(c.id) > 0 ? `débito ${money(clientDebt(c.id))}` : ""].filter(Boolean).join(" · "), thumb: avatarHTML(c), go: () => go("clientes", c.id) })));
+  if (canView("clientes")) add("Clientes", S.clients.filter((c) => !q || matches(`${c.name} ${c.nick || ""} ${c.phone} ${c.email} ${c.tags}`, q)).slice(0, limit)
+    .map((c) => ({ label: clientDisplayName(c) + (c.showNick && c.nick ? ` (${c.name})` : ""), extra: [c.phone, clientDebt(c.id) > 0 ? `débito ${money(clientDebt(c.id))}` : ""].filter(Boolean).join(" · "), thumb: avatarHTML(c), go: () => go("clientes", c.id) })));
   if (canView("agenda") && q) {
     const mine = myProId();
     add("Agendamentos", S.appts.filter((a) => a.type !== "block" && (!mine || a.proId === mine) && matches(`${a.client} ${a.serviceName} ${proName(a.proId)} ${fmtDate(a.date)}`, q))

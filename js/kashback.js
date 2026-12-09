@@ -73,7 +73,7 @@ function renderKashback(view) {
         <tbody>${members.map(({ c, m, pts }) => {
           const mv = kb.moves.filter((x) => x.clientId === c.id);
           return `<tr data-row data-search="${esc(c.phone)}">
-            <td><a class="link" href="#clientes/${c.id}">${avatarHTML(c)}<b>${esc(c.name)}</b></a></td>
+            <td><a class="link" href="#clientes/${c.id}">${avatarHTML(c)}<b>${esc(clientDisplayName(c))}</b></a></td>
             <td class="muted">${esc(c.phone) || "—"}</td>
             <td>${fmtDate(m.joinedAt)}</td>
             <td class="num">${num(sum(mv.filter((x) => x.points > 0), (x) => x.points), 0)}</td>
@@ -177,7 +177,7 @@ function openKbEnroll(pre = {}) {
     values: { client: pre.client || "", phone: pre.phone || "" },
     fields: [
       { type: "html", html: `<p class="muted">A cliente passa a ganhar pontos em todos os pagamentos a partir de hoje.</p>` },
-      { name: "client", label: "Cliente", required: true, list: () => S.clients.filter((c) => !kb.members[c.id]).map((c) => c.name), hint: "Escolha uma cliente ou digite um nome novo" },
+      { name: "client", label: "Cliente", required: true, clientPicker: true, full: true, hint: "Escolha uma cliente ou digite um nome novo" },
       { name: "phone", label: "Telefone / WhatsApp", type: "tel" },
     ],
     saveLabel: "Cadastrar",

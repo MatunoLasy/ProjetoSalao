@@ -98,8 +98,8 @@ function renderAgenda(view) {
     const pkg = a.usePackageId ? " 🎁" : "";
     cells += `<button class="appt st-${a.status} ${span < 2 ? "short" : ""}" data-appt="${a.id}"
       style="grid-row:${r + 2} / span ${span};grid-column:${col + 2};animation-delay:${i * 30}ms"
-      title="${esc(a.client)} · ${esc(a.serviceName)} · ${a.time}–${end}${a.notes ? " · " + esc(a.notes) : ""}">
-      <b>${esc(a.client)}</b>${tagsHTML(apptTags(a, cl))}
+      title="${esc(apptClientName(a))} · ${esc(a.serviceName)} · ${a.time}–${end}${a.notes ? " · " + esc(a.notes) : ""}">
+      <b>${esc(apptClientName(a))}</b>${tagsHTML(apptTags(a, cl))}
       <span class="a-time">${a.time}–${end}${a.recurId ? " ↻" : ""}${pkg}</span>
       <span class="a-svc">${esc(a.serviceName)}</span>
       <span class="a-status">${STATUS[a.status].label}${a.comandaId && a.status !== "concluido" ? " · comanda aberta" : ""}</span>
@@ -131,7 +131,7 @@ function renderAgenda(view) {
       <tbody>${dayAppts.map((a) => `
         <tr>
           <td><b>${a.time}</b> <span class="muted">– ${toTime(toMin(a.time) + Number(a.dur))}</span></td>
-          <td><a class="link" href="#clientes/${a.clientId}">${esc(a.client)}</a>${a.notes ? ` <span class="muted" title="${esc(a.notes)}">📝</span>` : ""}</td>
+          <td><a class="link" href="#clientes/${a.clientId}">${esc(apptClientName(a))}</a>${a.notes ? ` <span class="muted" title="${esc(a.notes)}">📝</span>` : ""}</td>
           <td class="muted">${esc(a.phone) || "—"}</td>
           <td>${esc(a.serviceName)}</td>
           <td>${esc(proName(a.proId))}${outside.includes(a) ? ` <span class="pill pill-amber" title="Fora do horário da grade">fora da grade</span>` : ""}</td>
@@ -215,7 +215,7 @@ const DUR_OPTS = Array.from({ length: 32 }, (_, i) => (i + 1) * 15).map((m) => (
 
 function reminderText(a) {
   return fillTemplate(S.settings.templates.reminder, {
-    nome: String(a.client).split(" ")[0], salao: S.settings.salonName, data: fmtDate(a.date), hora: a.time,
+    nome: clientById(a.clientId) ? clientFirstName(clientById(a.clientId)) : String(a.client).split(" ")[0], salao: S.settings.salonName, data: fmtDate(a.date), hora: a.time,
     servico: a.serviceName, profissional: proName(a.proId),
   });
 }
@@ -249,7 +249,7 @@ function openAppointment(a = {}, prefill = {}) {
     },
     fields: [
       ...(locked ? [{ type: "html", html: `<div class="info-box">✅ Atendimento fechado na comanda <b>#${comandaById(a.comandaId)?.number || "—"}</b>. Para alterar valores, reabra a comanda.</div>` }] : []),
-      { name: "client", label: "Cliente", required: true, list: () => S.clients.map((c) => c.name).sort((x, y) => x.localeCompare(y)) },
+      { name: "client", label: "Cliente", required: true, clientPicker: true, full: true, placeholder: "Digite o nome, apelido ou telefone…" },
       { name: "phone", label: "Telefone / WhatsApp", type: "tel" },
       { name: "serviceId", label: "Serviço", type: "select", options: () => S.services.map((s) => ({ value: s.id, label: `${s.name} · ${money(s.price)}` })).concat([{ value: "outro", label: "Outro serviço…" }]) },
       { name: "proId", label: "Profissional", type: "select", required: true, options: prosOpts },
@@ -393,7 +393,7 @@ function renderWaitlist(view) {
     ${list.length ? `<div class="card table-wrap"><table>
       <thead><tr><th>Cliente</th><th>Telefone</th><th>Serviço</th><th>Profissional</th><th>Data desejada</th><th>Período</th><th>Obs.</th><th></th></tr></thead>
       <tbody>${list.map((w) => `<tr data-row>
-        <td><b>${esc(w.client)}</b></td>
+        <td><b>${esc((() => { const c = S.clients.find((x) => norm(x.name) === norm(w.client)); return c ? clientDisplayName(c) : w.client; })())}</b></td>
         <td class="muted">${esc(w.phone) || "—"}</td>
         <td>${esc(serviceById(w.serviceId)?.name || "—")}</td>
         <td>${w.proId ? esc(proName(w.proId)) : '<span class="muted">Qualquer uma</span>'}</td>
@@ -424,7 +424,7 @@ function openWait(w = {}) {
     title: editing ? "Editar lista de espera" : "Adicionar à lista de espera",
     values: { client: w.client, phone: w.phone, serviceId: w.serviceId || S.services[0]?.id, proId: w.proId || "", date: w.date || "", period: w.period || "Qualquer", notes: w.notes },
     fields: [
-      { name: "client", label: "Cliente", required: true, list: () => S.clients.map((c) => c.name) },
+      { name: "client", label: "Cliente", required: true, clientPicker: true, full: true },
       { name: "phone", label: "Telefone", type: "tel" },
       { name: "serviceId", label: "Serviço", type: "select", options: () => S.services.map((s) => ({ value: s.id, label: s.name })) },
       { name: "proId", label: "Profissional", type: "select", options: () => [{ value: "", label: "Qualquer uma" }, ...activePros().map((p) => ({ value: p.id, label: p.name }))] },

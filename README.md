@@ -30,6 +30,9 @@ const CHECKOUT_ANUAL = "https://link-do-plano-anual";
 - **Comandas (PDV)**: serviços, produtos e pacotes; serviço dividido; descontos; pontos; vários pagamentos, troco, fiado e crédito; recibo.
 - **Caixa**: abertura, sangria, suprimento e fechamento com conferência.
 - **Clientes (CRM)**: ficha, histórico, anamnese, débitos, créditos, pontos, aniversariantes e clientes afastadas.
+  - **Apelido** com a opção de mostrar o nome ou o apelido em todo o sistema; **aniversário** com edição rápida; **CEP** que preenche o endereço.
+  - Ao agendar (e na comanda, lista de espera e Kash Back) a cliente é **escolhida numa lista com busca** (nome, apelido ou telefone), com atalho para o relatório.
+  - **Relatório completo**: resumo, pagamentos, serviços, produtos, atendimentos, comandas, pacotes e saldo, com filtro de período e impressão.
 - **Lembretes & WhatsApp**: confirmação, aniversário e retorno, com mensagens editáveis.
 
 **Kash Back** (programa de pontos)

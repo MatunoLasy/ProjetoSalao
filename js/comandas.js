@@ -91,7 +91,7 @@ function renderComandas(view, id) {
       const t = comandaTotals(c);
       return `<button class="cmd-card ${c.status}" data-open="${c.id}" data-search="#${c.number} ${esc(c.items.map((i) => proName(i.proId)).join(" "))}">
         <div class="cmd-top"><b>#${c.number}</b><span class="pill ${c.status === "aberta" ? "pill-amber" : "pill-green"}">${c.status === "aberta" ? "Aberta" : "Fechada"}</span></div>
-        <strong class="cmd-client">${esc(c.clientName)}</strong>
+        <strong class="cmd-client">${esc(comandaClientName(c))}</strong>
         <span class="muted">${c.items.length} ${c.items.length === 1 ? "item" : "itens"} · ${fmtDateTime(c.openedAt)}</span>
         <span class="cmd-items">${c.items.slice(0, 3).map((i) => esc(i.name)).join(" · ") || "Sem itens"}</span>
         <span class="cmd-total">${money(c.status === "fechada" ? c.total : t.total)}</span>
@@ -108,7 +108,7 @@ function openNewComanda() {
     title: "Nova comanda",
     values: { client: "" },
     fields: [
-      { name: "client", label: "Cliente", list: () => S.clients.map((c) => c.name), hint: "Deixe vazio para cliente avulsa (sem cadastro)" },
+      { name: "client", label: "Cliente", clientPicker: true, full: true, hint: "Deixe vazio para cliente avulsa (sem cadastro)" },
       { name: "phone", label: "Telefone", type: "tel" },
     ],
     saveLabel: "Abrir comanda",
@@ -203,7 +203,7 @@ function renderComandaEditor(view, c) {
         <div class="card card-pad">
           <h3>Cliente</h3>
           ${cl ? `<div class="client-mini">${avatarHTML(cl)}
-              <div><a class="link" href="#clientes/${cl.id}"><b>${esc(cl.name)}</b></a><small class="muted">${esc(cl.phone) || "sem telefone"}</small></div>
+              <div><a class="link" href="#clientes/${cl.id}" title="Ver relatório completo"><b>${esc(clientDisplayName(cl))}</b></a><small class="muted">${esc(cl.phone) || "sem telefone"}</small></div>
             </div>
             <div class="mini-stats">
               ${clientDebt(cl.id) > 0 ? `<span class="pill pill-red">Débito ${money(clientDebt(cl.id))}</span>` : ""}
@@ -320,7 +320,7 @@ function renderComandaEditor(view, c) {
   });
   $("#changeClient").addEventListener("click", () => openForm({
     title: "Trocar cliente", values: { client: cl?.name || "" },
-    fields: [{ name: "client", label: "Cliente", list: () => S.clients.map((x) => x.name), hint: "Vazio = cliente avulsa" }],
+    fields: [{ name: "client", label: "Cliente", clientPicker: true, full: true, hint: "Vazio = cliente avulsa" }],
     onSave(v) {
       const nc = v.client ? findOrCreateClient(v.client) : null;
       c.clientId = nc?.id || ""; c.clientName = nc?.name || "Cliente avulsa";

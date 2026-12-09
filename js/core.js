@@ -206,6 +206,12 @@ function findOrCreateClient(name, phone) {
   return c;
 }
 
+// Nome mostrado no sistema: apelido (se escolhido) ou nome
+const clientDisplayName = (c) => (c ? (c.showNick && c.nick ? c.nick : c.name) : "");
+const clientFirstName = (c) => (c ? (c.showNick && c.nick ? c.nick : String(c.name || "").split(" ")[0]) : "");
+function apptClientName(a) { const c = clientById(a.clientId); return c ? clientDisplayName(c) : a.client; }
+function comandaClientName(k) { const c = clientById(k.clientId); return c ? clientDisplayName(c) : k.clientName; }
+
 // Débito (fiado) em aberto da cliente
 const clientDebt = (id) => sum(S.finance.filter((f) => f.clientId === id && f.type === "in" && !f.paid), (f) => f.value);
 
@@ -315,6 +321,7 @@ function openForm(cfg) {
     ${cfg.onSave ? `<button type="submit" class="btn">${cfg.saveLabel || "Salvar"}</button>` : ""}`;
   $("#modal").classList.add("open");
   $("#modal").setAttribute("aria-hidden", "false");
+  cfg.fields.filter((f) => f.clientPicker).forEach((f) => window.attachClientPicker?.($(`[name="${f.name}"]`, $("#modalForm"))));
   cfg.onOpen?.();
   setTimeout(() => $("input:not([type=hidden]):not([type=file]), .ss-btn, select:not(.ss-native), textarea", $("#modalBody"))?.focus(), 60);
 }
