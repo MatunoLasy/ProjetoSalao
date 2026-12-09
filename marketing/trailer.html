@@ -258,6 +258,10 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: var(--g9
   </section>
 </div>
 
+<script>
+  // sorteio fixo: as plantas saem sempre iguais em todas as abas da gravação (sem tremer)
+  (() => { let seed = 20261209; Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; })();
+</script>
 <script src="../js/plants.js"></script>
 <script>
   // plantas nas bordas (mesmas do site) e confete da comanda
