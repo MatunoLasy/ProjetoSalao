@@ -779,3 +779,7 @@ tr.just-added td { animation: flash 1.2s var(--ease); }
 .kb-rule-list { margin: 0 0 1rem 1.1rem; display: grid; gap: .4rem; color: var(--text); }
 @media (max-width: 600px) { .kb-hero { flex-wrap: wrap; } .kb-hero-rule { margin-left: 0; } }
 .kind-kb { background: #fff3cf; color: #8a6400; }
+
+.sub-card { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; border-left: 4px solid var(--g500); }
+.sub-card h3 { margin: .2rem 0 .3rem; }
+.sub-norefund { margin-top: .5rem; font-size: .82rem; color: #8a4b00; background: #fff4e5; border-radius: 10px; padding: .4rem .7rem; display: inline-block; }

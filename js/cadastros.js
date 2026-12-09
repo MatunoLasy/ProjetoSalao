@@ -179,7 +179,15 @@ function openUser(u = {}) {
 function renderConfig(view) {
   const st = S.settings;
   const me = currentUser();
+  const sub = S.subscription;
   view.innerHTML = `
+    ${sub && isAdmin() ? `<div class="card card-pad sub-card">
+      <div><small class="muted">Sua assinatura</small><h3>${esc(sub.planName || "")} · ${money(sub.price)}/${esc(sub.cycle || "")}</h3>
+        <p class="muted">Desde ${fmtDate(String(sub.startedAt).slice(0, 10))} · próxima cobrança ${fmtDate(String(sub.nextBilling).slice(0, 10))}
+        ${sub.payment?.method ? ` · ${{ cartao: `Cartão ${sub.payment.cardType === "debito" ? "de débito" : "de crédito"}${sub.payment.brand ? " " + esc(sub.payment.brand) : ""}${sub.payment.installments > 1 ? ` em ${sub.payment.installments}x` : ""}`, pix: "Pix", boleto: "Boleto" }[sub.payment.method]}` : ""}</p>
+        ${sub.noRefund ? `<p class="sub-norefund">⚠️ Plano anual sem reembolso em caso de desistência (aceito em ${fmtDate(String(sub.agreedNoRefundAt || sub.startedAt).slice(0, 10))}).</p>` : ""}</div>
+      <span class="pill ${sub.status === "teste" ? "pill-amber" : "pill-green"}">${sub.status === "teste" ? "🧪 Modo de teste" : "Ativa"}</span>
+    </div>` : ""}
     <div class="grid-2">
       <div class="card card-pad">
         <h3>Dados do salão</h3>

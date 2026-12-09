@@ -3,7 +3,7 @@
    ========================================================= */
 
 // Links de pagamento (Mercado Pago, Stripe, PagSeguro…). Enquanto estiverem
-// vazios, os botões "Assinar" levam direto para a criação do acesso no app.
+// vazios, os botões "Assinar" levam para a página de assinatura (assinar.html).
 const CHECKOUT_MENSAL = ""; // plano mensal: R$ 199,99/mês
 const CHECKOUT_ANUAL = "";  // plano anual: R$ 1.920/ano (sem reembolso em caso de desistência)
 
@@ -17,10 +17,7 @@ const CHECKOUT_ANUAL = "";  // plano anual: R$ 1.920/ano (sem reembolso em caso 
   $("#year").textContent = new Date().getFullYear();
   if (CHECKOUT_MENSAL) $("#subscribeMonthly").href = CHECKOUT_MENSAL;
   if (CHECKOUT_ANUAL) $("#subscribeAnnual").href = CHECKOUT_ANUAL;
-  // no plano anual, a pessoa confirma que leu o aviso de não reembolso
-  $("#subscribeAnnual").addEventListener("click", (e) => {
-    if (!confirm("Plano anual: R$ 1.920,00 por ano.\n\nAtenção: caso haja desistência no meio do período, NÃO haverá reembolso do valor pago.\n\nDeseja continuar?")) e.preventDefault();
-  });
+  // o aviso de não reembolso do plano anual é aceito na página de assinatura
 
   // ---------------- Mock do app no notebook ----------------
   const pros = ["Ana", "Bruna", "Carla", "Diego", "Elisa"];

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assinar · LUMA</title>
+  <meta name="description" content="Assinatura do LUMA, sistema de gestão para salões de beleza." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="checkout.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23074a64'/><path d='M16 26V12' stroke='%2370cbea' stroke-width='2'/><path d='M16 20c-5 0-8-3.5-8-7.5 5 0 8 3.5 8 7.5z' fill='%2312a3d3'/><path d='M16 16.5c5 0 8-3.5 8-7.5-5 0-8 3.5-8 7.5z' fill='%2370cbea'/></svg>" />
+</head>
+<body>
+  <header class="co-top">
+    <a href="index.html#planos" class="co-logo">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor" opacity=".14"/><path d="M16 26V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M16 20c-5 0-8-3.5-8-7.5 5 0 8 3.5 8 7.5z" fill="#12a3d3"/><path d="M16 16.5c5 0 8-3.5 8-7.5-5 0-8 3.5-8 7.5z" fill="#70cbea"/></svg>
+      <span>LUMA</span>
+    </a>
+    <ol class="co-steps" aria-label="Etapas">
+      <li class="on"><span>1</span>Plano</li>
+      <li class="on"><span>2</span>Dados e pagamento</li>
+      <li><span>3</span>Acessar o sistema</li>
+    </ol>
+    <a href="app.html" class="co-login">Já tenho conta · Entrar</a>
+  </header>
+
+  <div class="test-banner" role="note">
+    <b>🧪 Modo de teste</b>
+    <span>Para criar a conta, preencha só <b>e-mail</b> e <b>senha</b>. Nenhuma cobrança é feita e os dados do cartão <b>não são salvos nem enviados</b>.</span>
+  </div>
+
+  <main class="co-wrap">
+    <form class="co-form" id="coForm" novalidate>
+      <h1>Assine o LUMA</h1>
+      <p class="co-lead">Preencha seus dados para criar a conta do salão.</p>
+
+      <!-- 1. Conta -->
+      <section class="co-card">
+        <h2><span class="co-n">1</span>Sua conta</h2>
+        <div class="co-grid">
+          <label class="f full"><span>Nome completo</span><input id="fName" autocomplete="name" placeholder="Como devemos te chamar" /></label>
+          <label class="f full req"><span>E-mail *</span><input id="fEmail" type="email" autocomplete="email" placeholder="voce@seusalao.com" required /><small class="err"></small></label>
+          <label class="f req"><span>Senha *</span>
+            <div class="pw"><input id="fPass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required /><button type="button" class="eye" data-eye="fPass" aria-label="Mostrar senha">👁</button></div>
+            <div class="strength"><i></i></div><small class="err"></small></label>
+          <label class="f req"><span>Confirmar senha *</span><input id="fPass2" type="password" autocomplete="new-password" required /><small class="err"></small></label>
+          <label class="f"><span>Telefone / WhatsApp</span><input id="fPhone" type="tel" autocomplete="tel" placeholder="(11) 99999-9999" inputmode="tel" /></label>
+          <label class="f"><span>CPF ou CNPJ</span><input id="fDoc" inputmode="numeric" placeholder="000.000.000-00" /><small class="err"></small></label>
+        </div>
+      </section>
+
+      <!-- 2. Salão -->
+      <section class="co-card">
+        <h2><span class="co-n">2</span>Seu salão</h2>
+        <div class="co-grid">
+          <label class="f full"><span>Nome do salão</span><input id="fSalon" autocomplete="organization" placeholder="Ex.: Studio Bella" /></label>
+          <label class="f"><span>Quantas profissionais?</span>
+            <select id="fTeam"><option value="">Selecione</option><option>Só eu</option><option>2 a 5</option><option>6 a 10</option><option>11 a 20</option><option>Mais de 20</option></select></label>
+          <label class="f"><span>Como conheceu o LUMA?</span>
+            <select id="fSource"><option value="">Selecione</option><option>Instagram</option><option>Indicação</option><option>Google</option><option>Facebook</option><option>Outro</option></select></label>
+        </div>
+      </section>
+
+      <!-- 3. Endereço -->
+      <section class="co-card">
+        <h2><span class="co-n">3</span>Endereço de cobrança</h2>
+        <div class="co-grid">
+          <label class="f"><span>CEP</span><input id="fCep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" /><small class="hint" id="cepHint"></small></label>
+          <label class="f"><span>Estado</span><select id="fUf" autocomplete="address-level1"><option value="">UF</option></select></label>
+          <label class="f full"><span>Rua / Avenida</span><input id="fStreet" autocomplete="address-line1" /></label>
+          <label class="f"><span>Número</span><input id="fNumber" inputmode="numeric" /></label>
+          <label class="f"><span>Complemento</span><input id="fComp" autocomplete="address-line2" placeholder="Sala, loja…" /></label>
+          <label class="f"><span>Bairro</span><input id="fDistrict" /></label>
+          <label class="f"><span>Cidade</span><input id="fCity" autocomplete="address-level2" /></label>
+          <label class="f full"><span>Região</span>
+            <select id="fRegion"><option value="">Selecione</option><option>Norte</option><option>Nordeste</option><option>Centro-Oeste</option><option>Sudeste</option><option>Sul</option></select></label>
+        </div>
+      </section>
+
+      <!-- 4. Pagamento -->
+      <section class="co-card">
+        <h2><span class="co-n">4</span>Pagamento</h2>
+        <div class="pay-tabs" role="tablist">
+          <button type="button" class="on" data-pay="cartao">💳 Cartão</button>
+          <button type="button" data-pay="pix">⚡ Pix</button>
+          <button type="button" data-pay="boleto">📄 Boleto</button>
+        </div>
+
+        <div class="pay-panel" data-panel="cartao">
+          <div class="card-preview" id="cardPreview">
+            <div class="cp-top"><span class="cp-chip"></span><span class="cp-brand" id="cpBrand"></span></div>
+            <div class="cp-number" id="cpNumber">•••• •••• •••• ••••</div>
+            <div class="cp-bottom"><span id="cpName">NOME NO CARTÃO</span><span id="cpExp">MM/AA</span></div>
+          </div>
+          <div class="co-grid">
+            <div class="f full"><span>Tipo do cartão</span>
+              <div class="seg-pick" id="cardType"><button type="button" class="on" data-v="credito">Crédito</button><button type="button" data-v="debito">Débito</button></div></div>
+            <label class="f full"><span>Número do cartão</span><input id="cNumber" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" /><small class="err"></small></label>
+            <label class="f full"><span>Nome impresso no cartão</span><input id="cName" autocomplete="off" /></label>
+            <label class="f"><span>Validade</span><input id="cExp" inputmode="numeric" autocomplete="off" placeholder="MM/AA" /></label>
+            <label class="f"><span>CVV</span><input id="cCvv" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" /></label>
+            <label class="f full" id="installWrap" hidden><span>Parcelas</span><select id="cInstall"></select></label>
+          </div>
+          <p class="secure">🔒 Em produção, o cartão é digitado no ambiente seguro da empresa de pagamento. O LUMA não guarda dados de cartão.</p>
+        </div>
+        <div class="pay-panel" data-panel="pix" hidden>
+          <div class="pix-box"><div class="qr" aria-hidden="true"></div><div><b>Pagamento por Pix</b><p>O código Pix é gerado depois de confirmar. A assinatura é liberada assim que o pagamento é aprovado.</p></div></div>
+        </div>
+        <div class="pay-panel" data-panel="boleto" hidden>
+          <div class="pix-box"><div class="qr bars" aria-hidden="true"></div><div><b>Boleto bancário</b><p>O boleto é gerado depois de confirmar e vence em 3 dias úteis. A compensação leva até 2 dias úteis.</p></div></div>
+        </div>
+      </section>
+
+      <label class="agree" id="agreeAnnual" hidden><input type="checkbox" id="fAgreeAnnual" />
+        <span>Li e concordo: no <b>plano anual</b>, caso haja desistência no meio do período, <b>NÃO haverá reembolso</b> do valor pago.</span></label>
+      <label class="agree"><input type="checkbox" id="fTerms" checked /><span>Concordo com os termos de uso e a política de privacidade do LUMA.</span></label>
+
+      <p class="form-error" id="formError" role="alert"></p>
+      <button type="submit" class="co-submit" id="coSubmit"><span class="lbl">Criar conta e entrar</span><span class="spin"></span></button>
+      <p class="co-foot">Ambiente de teste · sem cobrança</p>
+    </form>
+
+    <!-- Resumo -->
+    <aside class="co-summary">
+      <div class="sum-card">
+        <h3>Seu plano</h3>
+        <div class="plan-switch" id="planSwitch">
+          <button type="button" data-plan="mensal">Mensal</button>
+          <button type="button" data-plan="anual">Anual <em>-20%</em></button>
+        </div>
+        <div class="sum-name" id="sumName"></div>
+        <div class="sum-price" id="sumPrice"></div>
+        <div class="sum-sub" id="sumSub"></div>
+        <ul class="sum-list">
+          <li>Agenda, comandas e caixa</li>
+          <li>Clientes, WhatsApp e Kash Back</li>
+          <li>Comissões, financeiro e estoque</li>
+          <li>Metas, relatórios e usuários</li>
+        </ul>
+        <div class="sum-warning" id="sumWarning" hidden>⚠️ <b>Plano anual sem reembolso:</b> em caso de desistência no meio do período, não há devolução do valor pago.</div>
+        <div class="sum-total"><span>Total hoje</span><b id="sumTotal"></b></div>
+        <div class="sum-test">Modo de teste: <b>R$ 0,00</b> será cobrado</div>
+      </div>
+      <p class="sum-help">Dúvidas? Veja as <a href="index.html#duvidas">perguntas frequentes</a>.</p>
+    </aside>
+  </main>
+
+  <div class="co-done" id="coDone" hidden>
+    <div class="done-card"><div class="done-ico">🌸</div><h2>Conta criada!</h2><p id="doneText">Entrando no LUMA…</p></div>
+  </div>
+
+  <script src="js/checkout.js"></script>
+</body>
+</html>
