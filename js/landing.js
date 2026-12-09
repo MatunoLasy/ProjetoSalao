@@ -2,9 +2,10 @@
    Site de apresentação · animações ligadas à rolagem
    ========================================================= */
 
-// Link de pagamento (Mercado Pago, Stripe, PagSeguro…). Enquanto estiver
-// vazio, o botão "Assinar" leva direto para a criação do acesso no app.
-const CHECKOUT_URL = "";
+// Links de pagamento (Mercado Pago, Stripe, PagSeguro…). Enquanto estiverem
+// vazios, os botões "Assinar" levam direto para a criação do acesso no app.
+const CHECKOUT_MENSAL = ""; // plano mensal: R$ 199,99/mês
+const CHECKOUT_ANUAL = "";  // plano anual: R$ 1.920/ano (sem reembolso em caso de desistência)
 
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -14,7 +15,12 @@ const CHECKOUT_URL = "";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   $("#year").textContent = new Date().getFullYear();
-  if (CHECKOUT_URL) $("#subscribeBtn").href = CHECKOUT_URL;
+  if (CHECKOUT_MENSAL) $("#subscribeMonthly").href = CHECKOUT_MENSAL;
+  if (CHECKOUT_ANUAL) $("#subscribeAnnual").href = CHECKOUT_ANUAL;
+  // no plano anual, a pessoa confirma que leu o aviso de não reembolso
+  $("#subscribeAnnual").addEventListener("click", (e) => {
+    if (!confirm("Plano anual: R$ 1.920,00 por ano.\n\nAtenção: caso haja desistência no meio do período, NÃO haverá reembolso do valor pago.\n\nDeseja continuar?")) e.preventDefault();
+  });
 
   // ---------------- Mock do app no notebook ----------------
   const pros = ["Ana", "Bruna", "Carla", "Diego", "Elisa"];
@@ -219,13 +225,14 @@ const CHECKOUT_URL = "";
     $$(".hero-scene .layer").forEach((l, i) => { l.style.translate = `${(-mx * (i + 1) * 12).toFixed(1)}px ${(-my * (i + 1) * 10).toFixed(1)}px`; });
   });
 
-  const plan = $("#plan");
-  plan.addEventListener("mousemove", (e) => {
-    const r = plan.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    plan.style.transform = `rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 10).toFixed(2)}deg) translateZ(0)`;
+  $$(".plan").forEach((plan) => {
+    plan.addEventListener("mousemove", (e) => {
+      const r = plan.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      plan.style.transform = `rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg) translateZ(0)`;
+    });
+    plan.addEventListener("mouseleave", () => { plan.style.transform = ""; });
   });
-  plan.addEventListener("mouseleave", () => { plan.style.transform = ""; });
 
   // ---------------- Menu (celular) ----------------
   $("#burger").addEventListener("click", (e) => { e.currentTarget.classList.toggle("open"); $("#navLinks").classList.toggle("open"); });

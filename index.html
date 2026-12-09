@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LUMA · Sistema para salões de beleza</title>
-  <meta name="description" content="Agenda por profissional, comandas, caixa, comissões, estoque, clientes e lembretes por WhatsApp em um só sistema. Plano único de R$ 110 por mês." />
+  <meta name="description" content="Agenda por profissional, comandas, caixa, comissões, estoque, clientes e lembretes por WhatsApp em um só sistema. Planos mensal (R$ 199,99) e anual (R$ 1.920, 20% de desconto)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -45,7 +45,7 @@
           <h1>Seu salão organizado, <br /><em>do primeiro horário</em> <br />ao fechamento do caixa.</h1>
           <p>Agenda por profissional, comandas, comissões, estoque, clientes e WhatsApp em um só lugar. Simples como regar uma planta.</p>
           <div class="hero-actions">
-            <a href="#planos" class="btn btn-lg">Ver plano · R$ 110/mês</a>
+            <a href="#planos" class="btn btn-lg">Ver planos · a partir de R$ 160/mês</a>
             <a href="#recursos" class="btn btn-lg btn-glass">Conhecer o sistema</a>
           </div>
           <span class="scroll-cue"><i></i>role para ver</span>
@@ -138,7 +138,7 @@
           <path id="vinePath" pathLength="1" d="M0 120 C 150 20, 250 200, 400 110 S 650 10, 780 110 S 920 170, 1000 90" />
         </svg>
         <div class="how-steps">
-          <div class="how-step" data-reveal><span class="seed" data-n="1"></span><h3>Assine o plano</h3><p>R$ 110 por mês com tudo incluso.</p></div>
+          <div class="how-step" data-reveal><span class="seed" data-n="1"></span><h3>Escolha o plano</h3><p>Mensal de R$ 199,99 ou anual de R$ 1.920 (20% de desconto).</p></div>
           <div class="how-step" data-reveal><span class="seed" data-n="2"></span><h3>Crie seu acesso</h3><p>E-mail e senha da administração, e depois os acessos da equipe.</p></div>
           <div class="how-step" data-reveal><span class="seed" data-n="3"></span><h3>Cadastre a equipe</h3><p>Profissionais, serviços, preços e comissões em poucos minutos.</p></div>
           <div class="how-step" data-reveal><span class="seed" data-n="4"></span><h3>Floresça 🌸</h3><p>Agenda cheia, comissões certas e o caixa batendo.</p></div>
@@ -150,17 +150,17 @@
     <section class="pricing" id="planos">
       <div class="section-head" data-reveal>
         <span class="eyebrow dark">Planos</span>
-        <h2>Um plano, <em>tudo incluso</em></h2>
-        <p>Sem escolher módulo, sem surpresa: o sistema completo para o seu salão.</p>
+        <h2>Escolha seu plano, <em>tudo incluso</em></h2>
+        <p>Os dois planos têm o sistema completo. No anual, você paga uma vez e economiza 20%.</p>
       </div>
 
       <div class="plan-wrap" data-reveal>
-        <div class="plan" id="plan">
-          <div class="plan-glow"></div>
+        <!-- Plano mensal -->
+        <div class="plan plan-monthly">
           <div class="plan-inner">
-            <span class="plan-badge">🌿 Plano Completo</span>
-            <div class="price"><small>R$</small><strong>110</strong><span>/mês</span></div>
-            <p class="plan-sub">Todas as funcionalidades liberadas para o seu salão.</p>
+            <span class="plan-badge light">Plano Mensal</span>
+            <div class="price"><small>R$</small><strong>199</strong><em>,99</em><span>/mês</span></div>
+            <p class="plan-sub">Todas as funcionalidades, pagando mês a mês.</p>
             <ul class="plan-list">
               <li>Agenda por profissional, recorrência e bloqueios</li>
               <li>Comandas, caixa, fiado e crédito de clientes</li>
@@ -169,7 +169,33 @@
               <li>Clientes, lembretes e WhatsApp</li>
               <li>Relatórios e usuários com permissões</li>
             </ul>
-            <a href="app.html" class="btn btn-lg btn-block" id="subscribeBtn">Assinar e começar</a>
+            <a href="app.html" class="btn btn-lg btn-block btn-outline" id="subscribeMonthly">Assinar plano mensal</a>
+            <a href="app.html" class="plan-login">Já tenho conta · Entrar →</a>
+          </div>
+        </div>
+
+        <!-- Plano anual -->
+        <div class="plan plan-annual">
+          <div class="plan-glow"></div>
+          <div class="plan-inner">
+            <span class="plan-ribbon">20% de desconto</span>
+            <span class="plan-badge">🌿 Plano Anual</span>
+            <div class="price-old">de <s>R$ 2.399,88</s> por ano</div>
+            <div class="price"><small>R$</small><strong>1.920</strong><span>/ano</span></div>
+            <p class="plan-sub">Equivale a <b>R$ 160,00 por mês</b> · você economiza <b>R$ 479,88</b> no ano.</p>
+            <ul class="plan-list">
+              <li>Agenda por profissional, recorrência e bloqueios</li>
+              <li>Comandas, caixa, fiado e crédito de clientes</li>
+              <li>Comissões automáticas e contas a pagar e a receber</li>
+              <li>Estoque fracionado, pacotes e Kash Back</li>
+              <li>Clientes, lembretes e WhatsApp</li>
+              <li>Relatórios e usuários com permissões</li>
+            </ul>
+            <div class="plan-warning" role="note">
+              <b>⚠️ Atenção: plano anual sem reembolso</b>
+              <span>Ao contratar o plano anual, caso haja desistência no meio do período, <strong>NÃO haverá reembolso</strong> do valor pago.</span>
+            </div>
+            <a href="app.html" class="btn btn-lg btn-block" id="subscribeAnnual">Assinar plano anual</a>
             <a href="app.html" class="plan-login">Já tenho conta · Entrar →</a>
           </div>
         </div>
@@ -252,6 +278,8 @@
         <details><summary>Como as comissões são calculadas?</summary><p>Cada profissional tem uma % padrão para serviços e outra para produtos, e um serviço pode ter uma % própria. Se o serviço for dividido, a comissão vai metade para cada uma. Você também pode descontar a taxa do cartão antes do cálculo.</p></details>
         <details><summary>O sistema manda mensagem no WhatsApp?</summary><p>Sim, com mensagens prontas e editáveis para confirmar horários, dar parabéns e chamar de volta clientes afastadas. Você clica em enviar e o WhatsApp abre com o texto pronto.</p></details>
         <details><summary>A equipe pode ter acesso?</summary><p>Pode. Crie usuários de Recepção (agenda, clientes, comandas e caixa) e de Profissional (só a própria agenda e comissões). O financeiro fica só com a administração.</p></details>
+        <details><summary>Qual a diferença entre o plano mensal e o anual?</summary><p>Os dois têm todas as funcionalidades. O mensal custa R$ 199,99 por mês. O anual custa R$ 1.920 por ano, o que equivale a R$ 160 por mês: 20% de desconto em relação ao mensal.</p></details>
+        <details><summary>Se eu desistir do plano anual, recebo o dinheiro de volta?</summary><p><b>Não.</b> No plano anual, caso haja desistência no meio do período, <b>não há reembolso</b> do valor pago.</p></details>
         <details><summary>Onde ficam os meus dados?</summary><p>Os dados ficam salvos no navegador do aparelho onde você usa o sistema. Em Configurações há um botão de backup para baixar uma cópia e importar em outro aparelho.</p></details>
       </div>
     </section>
@@ -261,7 +289,7 @@
       <div class="auth-scene final-scene" id="finalScene" aria-hidden="true"></div>
       <div class="final-copy" data-reveal>
         <h2>Que tal ver o seu salão <em>florescer?</em></h2>
-        <p>Plano Completo por R$ 110 por mês.</p>
+        <p>Mensal por R$ 199,99 ou anual por R$ 1.920 (20% de desconto).</p>
         <a href="#planos" class="btn btn-lg">Quero assinar</a>
       </div>
     </section>

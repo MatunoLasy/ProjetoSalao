@@ -385,3 +385,27 @@ ul { list-style: none; }
   .plan-glow, .logo-leaf { animation: none; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* ---------- Dois planos ---------- */
+.plan-wrap { gap: 1.6rem; flex-wrap: wrap; align-items: stretch; }
+.plan { display: flex; }
+.plan .plan-inner { display: flex; flex-direction: column; width: 100%; }
+.plan .plan-inner > .btn { margin-top: auto; }
+.plan-monthly { background: #fff; border: 1px solid #dae4e8; box-shadow: 0 24px 50px -34px rgba(5, 52, 74, .45); }
+.plan-monthly .plan-inner { background: #fff; }
+.plan-badge.light { background: var(--g100); color: var(--g800); }
+.price em { font-style: normal; font-family: "Playfair Display", serif; font-size: 2.2rem; align-self: flex-start; margin-top: .45rem; color: var(--g900); }
+.price-old { margin-top: 1.1rem; color: var(--muted); font-size: .9rem; }
+.price-old s { color: #b05a45; }
+.plan-annual .price { margin-top: .2rem; }
+.plan-ribbon { position: absolute; top: 18px; right: -34px; transform: rotate(35deg); background: linear-gradient(90deg, var(--gold), #e8bf5f); color: #3b2a05;
+  font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .35rem 2.6rem; box-shadow: 0 6px 14px -6px rgba(0,0,0,.35); }
+.plan-annual .plan-inner { overflow: hidden; }
+.plan-warning { text-align: left; background: #fff4e5; border: 1.5px solid #f0b45c; border-radius: 14px; padding: .8rem .95rem; margin: -.4rem 0 1.3rem; display: grid; gap: .25rem; }
+.plan-warning b { color: #8a4b00; font-size: .9rem; }
+.plan-warning span { color: #6b4a1e; font-size: .85rem; line-height: 1.45; }
+.plan-warning strong { color: #b03a1f; }
+.btn-outline { background: transparent; color: var(--g800); border: 1.5px solid var(--g600); box-shadow: none; }
+.btn-outline:hover { background: var(--g50); }
+@media (max-width: 600px) { .price em { font-size: 1.7rem; } }
+.plan .plan-inner > .plan-badge { align-self: center; }

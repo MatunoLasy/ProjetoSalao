@@ -1,17 +1,20 @@
 # 🌿 LUMA · Sistema para salões de beleza
 
 ## Páginas
-- **`index.html`**: site de apresentação, com animações na rolagem, recursos, funcionalidades, como funciona, **plano (R$ 110/mês)** e dúvidas.
+- **`index.html`**: site de apresentação, com animações na rolagem, recursos, funcionalidades, como funciona, **planos: mensal R$ 199,99 e anual R$ 1.920 (20% de desconto, sem reembolso em caso de desistência)** e dúvidas.
 - **`app.html`**: o sistema, com tela de login (e-mail e senha) e todos os módulos.
 
 Abra o `index.html` no navegador. Não precisa instalar nada.
 
-## Cobrança do plano
-O botão **"Assinar e começar"** leva ao primeiro acesso do sistema (`app.html`).
-Para cobrar de verdade, crie um link de pagamento recorrente (Mercado Pago, Stripe, PagSeguro, etc.) e coloque no início de `js/landing.js`:
+## Cobrança dos planos
+- **Mensal:** R$ 199,99/mês.
+- **Anual:** R$ 1.920/ano (equivale a R$ 160/mês, 20% de desconto). **Sem reembolso** em caso de desistência no meio do período. O aviso aparece no cartão do plano, nas Dúvidas e numa confirmação ao clicar em assinar.
+
+Os botões de assinatura levam ao primeiro acesso do sistema (`app.html`). Para cobrar de verdade, crie os links de pagamento recorrente (Mercado Pago, Stripe, PagSeguro, etc.) e coloque no início de `js/landing.js`:
 
 ```js
-const CHECKOUT_URL = "https://seu-link-de-pagamento";
+const CHECKOUT_MENSAL = "https://link-do-plano-mensal";
+const CHECKOUT_ANUAL = "https://link-do-plano-anual";
 ```
 
 ## Funcionalidades do sistema
