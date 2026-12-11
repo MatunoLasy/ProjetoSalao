@@ -31,7 +31,7 @@ const CATS_OUT = ["Produtos", "Aluguel", "Água / Luz / Internet", "Comissões /
 
 const ROLES = {
   admin: { label: "Administração", views: "*" },
-  recepcao: { label: "Recepção", views: ["agenda", "espera", "clientes", "kashback", "comandas", "caixa", "lembretes", "pacotes", "estoque"] },
+  recepcao: { label: "Recepção", views: ["hoje", "agenda", "espera", "clientes", "kashback", "comandas", "caixa", "lembretes", "pacotes", "estoque"] },
   profissional: { label: "Profissional", views: ["agenda", "comissoes", "metas"] },
 };
 
@@ -382,7 +382,8 @@ let routeParam = null;
 
 function route() {
   const [name, param] = location.hash.slice(1).split("/");
-  currentView = VIEWS[name] && canView(name) ? name : "agenda";
+  const start = S.settings.startView === "hoje" && VIEWS.hoje && canView("hoje") ? "hoje" : "agenda";
+  currentView = VIEWS[name] && canView(name) ? name : start;
   routeParam = param ? decodeURIComponent(param) : null;
   $$("#menu a").forEach((a) => a.classList.toggle("active", a.dataset.view === currentView));
   $("#viewTitle").textContent = VIEWS[currentView].title;

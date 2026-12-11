@@ -73,6 +73,7 @@
         S.products.forEach((p) => { if (p.qty < 2) p.qty += 6; }); // reposição para o exemplo não zerar
         close(c);
         c.closedAt = c.openedAt + s.dur * 60000;
+        S.finance.forEach((f) => { if (f.comandaId === c.id) f.createdAt = c.closedAt; }); // não entra no caixa de hoje
       }
     }
     // agenda: hoje e próximos 6 dias
@@ -107,7 +108,7 @@
     const m0 = monthOf(today);
     [["Aluguel", 3500, "Aluguel", 5], ["Água / Luz / Internet", 820, "Água / Luz / Internet", 10], ["Reposição de produtos", 1450, "Produtos", 15]].forEach(([desc, value, cat, day]) => {
       const due = `${m0}-${String(day).padStart(2, "0")}`;
-      addFinance({ type: "out", date: due, due, desc, cat, method: "Pix", value, paid: due <= today, paidAt: due <= today ? due : null });
+      addFinance({ type: "out", date: due, due, desc, cat, method: "Pix", value, paid: due <= today, paidAt: due <= today ? due : null, createdAt: fromISO(due).getTime() + 10 * 3600000 });
     });
     addFinance({ type: "out", date: addDays(today, 8), due: addDays(today, 8), desc: "Marketing Instagram", cat: "Marketing", method: "Cartão de crédito", value: 300, paid: false });
     // caixa aberto, lista de espera, pacote vendido

@@ -193,6 +193,7 @@ function renderConfig(view) {
         <h3>Dados do salão</h3>
         <div class="modal-body" style="padding:0">
           <div class="field full"><label>Nome do salão</label><input id="cfName" value="${esc(st.salonName)}" /></div>
+          <div class="field full"><label>Tela ao entrar no sistema</label><select id="cfStart"><option value="agenda" ${st.startView !== "hoje" ? "selected" : ""}>Agenda (grade de horários)</option><option value="hoje" ${st.startView === "hoje" ? "selected" : ""}>Hoje (resumo do dia)</option></select></div>
           <div class="field"><label>Abre às</label><input type="time" id="cfOpen" value="${st.open}" step="900" /></div>
           <div class="field"><label>Fecha às</label><input type="time" id="cfClose" value="${st.close}" step="900" /></div>
           <div class="field full"><label>Dias em que o salão fica fechado</label>
@@ -242,6 +243,18 @@ function renderConfig(view) {
       </div>
 
       <div class="card card-pad">
+        <h3>Aparência e app</h3>
+        <div class="modal-body" style="padding:0">
+          <div class="field full"><label>Tema deste aparelho</label>
+            <div class="status-pick" id="cfTheme"><button type="button" data-theme-set="light" class="${document.documentElement.dataset.theme === "dark" ? "" : "active"}">☀️ Claro</button><button type="button" data-theme-set="dark" class="${document.documentElement.dataset.theme === "dark" ? "active" : ""}">🌙 Escuro</button></div>
+            <span class="hint">Também dá para trocar pelo botão de lua no topo da tela.</span></div>
+          <div class="field full"><label>Instalar como aplicativo</label>
+            <button type="button" class="btn btn-light" id="cfInstall" style="align-self:flex-start">📲 Instalar o LUMA neste aparelho</button>
+            <span class="hint">Cria um ícone na tela inicial do celular ou do computador. Depois de instalado, abre mesmo sem internet.</span></div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
         <h3>Backup dos dados</h3>
         <p class="muted" style="margin-bottom:.8rem">O backup é <b>automático</b>. Para ter uma cópia fora do aparelho, escolha uma pasta (de preferência a do Google Drive ou OneDrive).</p>
         <div id="autoBackup" class="auto-backup"><p class="muted">Carregando…</p></div>
@@ -262,7 +275,7 @@ function renderConfig(view) {
     const open = $("#cfOpen").value, close = $("#cfClose").value;
     if (!open || !close || toMin(close) <= toMin(open)) return toast("O horário de fechamento deve ser depois da abertura");
     Object.assign(st, {
-      salonName: $("#cfName").value.trim() || "Meu Salão", open, close, step: Number($("#cfStep").value),
+      salonName: $("#cfName").value.trim() || "Meu Salão", startView: $("#cfStart").value, open, close, step: Number($("#cfStep").value),
       closedDays: $$("[data-closed]").filter((c) => c.checked).map((c) => Number(c.dataset.closed)),
       bigTicket: Number($("#cfBig").value) || 0,
       fees: { "Cartão de débito": Number($("#cfFeeD").value) || 0, "Cartão de crédito": Number($("#cfFeeC").value) || 0 },
@@ -271,6 +284,12 @@ function renderConfig(view) {
     });
     persist(); toast("Configurações salvas 🌿");
   });
+  $("#cfTheme").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-set]"); if (!b) return;
+    if ((document.documentElement.dataset.theme === "dark") !== (b.dataset.themeSet === "dark")) $("#themeBtn").click();
+    $$("#cfTheme button").forEach((x) => x.classList.toggle("active", x === b));
+  });
+  $("#cfInstall").addEventListener("click", () => window.installNow?.());
   $("#cfWa").innerHTML = waStatusHTML();
   $("#cfWa").addEventListener("click", (e) => { if (e.target.closest("[data-wa-setup]")) openWhatsappSetup(); });
   $("#acLogout").addEventListener("click", () => window.Auth.logout());

@@ -472,11 +472,12 @@ function welcome() {
 // AJUDA DE CADA TELA + ATALHOS
 // =========================================================
 const SHORTCUTS = [
-  ["Ctrl + K", "Busca geral"], ["/", "Buscar nesta tela"], ["N", "Novo agendamento"], ["C", "Nova comanda"],
+  ["Ctrl + K", "Busca geral"], ["/", "Buscar nesta tela"], ["N", "Novo agendamento"], ["C", "Nova comanda"], ["V", "Venda rápida (balcão)"],
   ["E", "Encaixe (horários livres)"], ["B", "Bloquear horário"], ["T", "Agenda de hoje"], ["← →", "Dia anterior / próximo (agenda)"],
   ["Ctrl + Z", "Desfazer"], ["?", "Ajuda desta tela"], ["Esc", "Fechar janela"],
 ];
 const HELP = {
+  hoje: ["O resumo do dia, para começar o trabalho sabendo o que vem pela frente.", ["Próximas clientes: clique para abrir o agendamento.", "Atenção: estoque baixo, contas vencendo, fiados vencidos e lista de espera.", "Aniversários: o botão Parabéns abre o WhatsApp com a mensagem pronta.", "Venda rápida (tecla V): vende produtos no balcão sem abrir comanda.", "Em Configurações você escolhe se o sistema abre na Agenda ou aqui."]],
   agenda: ["A grade mostra o dia com uma coluna por profissional.", ["Clique num horário vazio para agendar.", "Arraste o atendimento para outro horário ou profissional. No celular, segure o dedo um instante antes de arrastar.", "Puxe a borda de baixo do bloco para mudar a duração.", "Etiquetas: 1ª vez, VIP, 🎂 aniversário, Débito e Pacote.", "“Confirmar todos” marca como confirmados os horários do dia."]],
   espera: ["Clientes aguardando uma vaga.", ["Use Agendar quando abrir um horário: a cliente sai da lista sozinha.", "O botão do WhatsApp avisa que surgiu vaga."]],
   comandas: ["Onde o atendimento é fechado e pago.", ["Digite no campo de busca para adicionar procedimento, produto ou pacote.", "Tudo é editável na linha: profissional, assistente, quantidade, valor e desconto.", "Comanda fechada pode ser editada: tudo é refeito ao fechar de novo."]],

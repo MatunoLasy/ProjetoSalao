@@ -4,6 +4,7 @@
 - **`index.html`**: site de apresentação, com animações na rolagem, recursos, funcionalidades, como funciona, **planos: mensal R$ 199,99 e anual R$ 1.920 (20% de desconto, sem reembolso em caso de desistência)** e dúvidas.
 - **`assinar.html`**: página de assinatura (planos, dados e pagamento; modo de teste).
 - **`app.html`**: o sistema, com tela de login (e-mail e senha) e todos os módulos.
+- **`app.html?demo`**: **demonstração sem cadastro**, com um salão de exemplo cheio de dados fictícios. Fica guardada separada dos dados reais (outra chave no navegador, sem backup) e tem o botão *Recomeçar*.
 
 Abra o `index.html` no navegador. Não precisa instalar nada.
 
@@ -22,7 +23,25 @@ const CHECKOUT_MENSAL = "https://link-do-plano-mensal";
 const CHECKOUT_ANUAL = "https://link-do-plano-anual";
 ```
 
+## Site de apresentação: o que configurar
+No início de `js/landing.js`:
+- `WHATSAPP_NUMERO`: número do botão flutuante de WhatsApp (DDD + número, só dígitos). Vazio = botão escondido.
+- `DEPOIMENTOS`: depoimentos de clientes **reais**, com autorização. Enquanto a lista estiver vazia, o site mostra um convite no lugar.
+- O trailer fica em `assets/trailer.mp4` (com a capa `assets/trailer-capa.jpg`). Ele toca sem som, só quando aparece na tela.
+
+## App instalável (PWA)
+- `manifest.webmanifest`, `sw.js`, `js/pwa.js` e os ícones em `icons/`.
+- Publicado em **https** (por exemplo, GitHub Pages), dá para instalar o LUMA no celular e no computador. Ele abre em janela própria e funciona **sem internet** depois da primeira visita.
+- Ao publicar arquivos novos, troque `VERSION` no início do `sw.js` para os aparelhos baixarem a versão nova.
+- Abrindo o arquivo direto do computador (`file://`), o navegador não permite instalar.
+
 ## Funcionalidades do sistema
+
+**Hoje e aparência**
+- **Hoje**: resumo do dia com próximas clientes, comandas abertas, caixa, avisos (estoque baixo, contas vencendo, fiados vencidos, lista de espera, atendimentos sem comanda), meta do mês e aniversários. Em *Configurações* escolhe-se se o sistema abre na Agenda ou no Hoje.
+- **Venda rápida no balcão** (tecla **V**): vende produtos sem abrir comanda; baixa o estoque, lança no financeiro e no caixa, e conta pontos de Kash Back se houver cliente.
+- **Modo escuro**: botão de lua no topo ou *Configurações → Aparência e app*; vale para o aparelho.
+
 
 **Atendimento**
 - **Agenda**: grade do dia com uma coluna por profissional, agendamentos recorrentes, bloqueio de horários, situações (agendado, confirmado, concluído, faltou) e uso de sessão de pacote.
@@ -81,7 +100,9 @@ const CHECKOUT_ANUAL = "https://link-do-plano-anual";
 - `index.html`, `landing.css`, `js/landing.js`: site de apresentação
 - `app.html`, `styles.css`, `auth.css`, `auth.js`: sistema e login
 - `plants.css`, `js/plants.js`: cena de plantas animadas (site e login)
-- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/kashback.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`, `js/extras.js`, `js/backup.js`: módulos do sistema
+- `js/core.js`, `js/agenda.js`, `js/comandas.js`, `js/clientes.js`, `js/whatsapp.js`, `js/kashback.js`, `js/gestao.js`, `js/cadastros.js`, `js/busca.js`, `js/extras.js`, `js/hoje.js`, `js/backup.js`, `js/pwa.js`: módulos do sistema
+- `js/demo.js`: dados do salão de exemplo da demonstração
+- `assets/`: trailer do site · `icons/`: ícones do app · `marketing/`: trailer para Instagram
 
 ## Backup automático
 - **Cópias automáticas no aparelho**: a cada 30 minutos de uso e uma por dia, guardadas por 30 dias. Em *Configurações → Backup* dá para ver, baixar e **restaurar** qualquer cópia.
