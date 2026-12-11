@@ -3,7 +3,9 @@
    Os dados ficam salvos neste navegador (localStorage).
    ========================================================= */
 
-const STORAGE_KEY = "salao_gestao_v1";
+// ?demo = modo demonstração: dados de exemplo guardados SEPARADOS dos dados reais
+const DEMO = new URLSearchParams(location.search).has("demo");
+const STORAGE_KEY = DEMO ? "luma_demo_v1" : "salao_gestao_v1";
 
 const DEFAULT_PROS = ["Junior", "Jessika", "Angel", "Pam", "Beatriz", "Bianca", "Maiara", "Camila", "Carla", "Suelen", "Tamy", "Milena", "Andresa", "Aline"];
 

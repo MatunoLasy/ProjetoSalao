@@ -45,6 +45,7 @@ function parseBackup(text) {
 
 // ---------------- 1) Cópias automáticas no aparelho ----------------
 async function snapshotNow(reason = "automático") {
+  if (DEMO) return false; // a demonstração nunca entra no backup
   try {
     const data = JSON.stringify(S);
     await bkTx("snaps", "readwrite", (s) => s.put({ id: Date.now(), date: todayISO(), reason, size: data.length, data }));
@@ -65,6 +66,7 @@ async function pruneSnaps() {
   if (drop.length) await bkTx("snaps", "readwrite", (s) => drop.forEach((d) => s.delete(d.id)));
 }
 async function maybeSnapshot() {
+  if (DEMO) return;
   const last = (await kvGet("lastSnap").catch(() => 0)) || 0;
   const lastDay = last ? toISO(new Date(last)) : "";
   if (Date.now() - last >= BK.every || lastDay !== todayISO()) await snapshotNow();
@@ -109,6 +111,7 @@ async function writeFile(name, text) {
   await w.close();
 }
 async function writeFolder(force) {
+  if (DEMO) return false;
   if (!BK.dir || !BK.dirOk) return false;
   try {
     const text = backupJSON();
@@ -132,6 +135,7 @@ persist = function () {
 };
 
 async function backupOnReady() {
+  if (DEMO) return;
   await maybeSnapshot().catch(() => {});
   const st = await folderStatus().catch(() => "none");
   if (st === "ok") writeFolder(false);

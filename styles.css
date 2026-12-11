@@ -819,3 +819,10 @@ button.cl-chip:hover { background: var(--g100); }
   body.print-report .ct-tabs, body.print-report .report-bar .seg, body.print-report .search-row, body.print-report .no-print, body.print-report .client-actions, body.print-report #onboard { display: none !important; }
 }
 .client-pick .qp-results { z-index: 30; }
+
+/* ================= Modo demonstração ================= */
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; padding: .6rem 1rem; margin: 0 0 1rem; border-radius: 14px;
+  background: linear-gradient(90deg, #fff6d8, #fde9b0); color: #6b4a00; font-size: .9rem; border: 1px solid #f3d27a; }
+.demo-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.demo-actions button, .demo-actions a { border: 1px solid #e0b850; background: #fff; color: #6b4a00; border-radius: 999px; padding: .3rem .8rem; font: inherit; font-size: .85rem; cursor: pointer; text-decoration: none; }
+.demo-actions .demo-cta { background: var(--g600, #0e8bb6); border-color: transparent; color: #fff; font-weight: 600; }

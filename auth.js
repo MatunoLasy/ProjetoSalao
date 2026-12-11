@@ -5,8 +5,9 @@
    mas não substitui um servidor com autenticação de verdade.
    ========================================================= */
 (() => {
-  const AUTH_KEY = "salao_auth_v1";
-  const SESSION_KEY = "salao_session_v1";
+  const IS_DEMO = new URLSearchParams(location.search).has("demo");
+  const AUTH_KEY = IS_DEMO ? "luma_demo_auth_v1" : "salao_auth_v1";
+  const SESSION_KEY = IS_DEMO ? "luma_demo_session_v1" : "salao_session_v1";
   const LOCK_KEY = "salao_lock_v1";
   const REMEMBER_DAYS = 30;
   const MAX_TRIES = 5;
@@ -258,6 +259,7 @@
   }
 
   function logout() {
+    if (IS_DEMO) { location.href = "index.html"; return; }
     current = null;
     store.del(SESSION_KEY, sessionStorage);
     store.del(SESSION_KEY);
@@ -310,6 +312,12 @@
   };
 
   // ---------------- Início ----------------
+  if (IS_DEMO) {
+    // demonstração: entra direto como administração do salão de exemplo
+    let list = users();
+    if (!list.some((u) => u.id === "demo")) { list = [{ id: "demo", email: "demo@luma.app", name: "Visitante", role: "admin", salt: "", hash: "" }, ...list]; store.set(AUTH_KEY, { users: list }); }
+    startSession(list.find((u) => u.id === "demo"), false);
+  }
   if (hasSession()) {
     fillUser();
     document.body.classList.remove("locked");
