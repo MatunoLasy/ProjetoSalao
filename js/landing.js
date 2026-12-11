@@ -7,6 +7,16 @@
 const CHECKOUT_MENSAL = ""; // plano mensal: R$ 199,99/mês
 const CHECKOUT_ANUAL = "";  // plano anual: R$ 1.920/ano (sem reembolso em caso de desistência)
 
+// Número do WhatsApp do botão flutuante (DDD + número, só dígitos). Ex.: "11987654321".
+// Vazio = o botão fica escondido.
+const WHATSAPP_NUMERO = "";
+const WHATSAPP_MENSAGEM = "Olá! Vi o site do LUMA e quero saber mais sobre o sistema.";
+
+// Depoimentos de clientes REAIS (com autorização delas). Enquanto a lista estiver vazia,
+// o site mostra um convite no lugar. Formato:
+// { nome: "Ana Souza", salao: "Studio Ana · Campinas/SP", texto: "…", foto: "assets/ana.jpg", nota: 5 }
+const DEPOIMENTOS = [];
+
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -234,4 +244,53 @@ const CHECKOUT_ANUAL = "";  // plano anual: R$ 1.920/ano (sem reembolso em caso 
   // ---------------- Menu (celular) ----------------
   $("#burger").addEventListener("click", (e) => { e.currentTarget.classList.toggle("open"); $("#navLinks").classList.toggle("open"); });
   $$(".nav-links a").forEach((a) => a.addEventListener("click", () => { $("#burger").classList.remove("open"); $("#navLinks").classList.remove("open"); }));
+
+  // ---------- WhatsApp flutuante ----------
+  const wa = document.getElementById("waFloat");
+  const waNum = WHATSAPP_NUMERO.replace(/\D/g, "");
+  if (wa && waNum.length >= 10) {
+    wa.href = `https://wa.me/${waNum.startsWith("55") ? waNum : "55" + waNum}?text=${encodeURIComponent(WHATSAPP_MENSAGEM)}`;
+    wa.hidden = false;
+  }
+
+  // ---------- Depoimentos ----------
+  const revGrid = document.getElementById("reviewsGrid");
+  if (revGrid) {
+    const e = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const safeSrc = (u) => (/^(assets\/[\w./-]+|https:\/\/[^\s"'<>]+)$/.test(u || "") ? u : "");
+    if (DEPOIMENTOS.length) {
+      revGrid.innerHTML = DEPOIMENTOS.map((d, i) => {
+        const foto = safeSrc(d.foto);
+        const ini = e((d.nome || "?").trim().charAt(0).toUpperCase());
+        return `<figure class="review" data-reveal style="--d:${i * 0.08}s">
+          <div class="review-stars" aria-label="${Number(d.nota) || 5} de 5 estrelas">${"★".repeat(Math.max(1, Math.min(5, Number(d.nota) || 5)))}</div>
+          <blockquote>“${e(d.texto)}”</blockquote>
+          <figcaption>${foto ? `<img src="${e(foto)}" alt="" loading="lazy">` : `<span class="review-ini">${ini}</span>`}<span><b>${e(d.nome)}</b><small>${e(d.salao)}</small></span></figcaption>
+        </figure>`;
+      }).join("");
+    } else {
+      revGrid.innerHTML = `<div class="review-invite" data-reveal>
+        <span class="review-invite-icon" aria-hidden="true">🌱</span>
+        <h3>O seu salão pode ser o primeiro daqui</h3>
+        <p>Estamos começando agora e queremos crescer junto com quem usa. Teste a demonstração, assine e conte para a gente como o LUMA mudou a rotina do seu salão.</p>
+        <div class="trailer-actions"><a href="app.html?demo" class="btn">▶ Testar a demonstração</a><a href="#planos" class="btn btn-outline">Ver planos</a></div>
+      </div>`;
+    }
+    revGrid.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+  }
+
+  // ---------- Trailer: toca só quando aparece na tela ----------
+  const vid = document.getElementById("trailerVideo");
+  const tog = document.getElementById("trailerToggle");
+  if (vid) {
+    let userPaused = false;
+    const setBtn = () => { tog.textContent = vid.paused ? "▶" : "❚❚"; tog.setAttribute("aria-label", vid.paused ? "Tocar o vídeo" : "Pausar o vídeo"); };
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !userPaused && !reduce) vid.play().catch(setBtn); else vid.pause();
+    }, { threshold: 0.35 }).observe(vid);
+    vid.addEventListener("play", setBtn); vid.addEventListener("pause", setBtn);
+    tog.addEventListener("click", () => { if (vid.paused) { userPaused = false; vid.play().catch(setBtn); } else { userPaused = true; vid.pause(); } });
+    setBtn();
+  }
 })();

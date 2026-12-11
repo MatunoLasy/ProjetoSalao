@@ -19,12 +19,14 @@
     <nav class="nav-links" id="navLinks">
       <a href="#recursos">Recursos</a>
       <a href="#tudo">Funcionalidades</a>
+      <a href="#video">Vídeo</a>
       <a href="#como">Como funciona</a>
       <a href="#planos">Planos</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
     <div class="nav-cta">
       <a href="app.html" class="btn btn-ghost">Entrar</a>
+      <a href="app.html?demo" class="btn btn-ghost nav-demo">Testar grátis</a>
       <a href="#planos" class="btn">Assinar</a>
     </div>
     <button class="burger" id="burger" aria-label="Abrir menu"><span></span><span></span><span></span></button>
@@ -142,6 +144,28 @@
           <div class="how-step" data-reveal><span class="seed" data-n="2"></span><h3>Crie seu acesso</h3><p>E-mail e senha da administração, e depois os acessos da equipe.</p></div>
           <div class="how-step" data-reveal><span class="seed" data-n="3"></span><h3>Cadastre a equipe</h3><p>Profissionais, serviços, preços e comissões em poucos minutos.</p></div>
           <div class="how-step" data-reveal><span class="seed" data-n="4"></span><h3>Floresça 🌸</h3><p>Agenda cheia, comissões certas e o caixa batendo.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Trailer ================= -->
+    <section class="trailer" id="video">
+      <div class="trailer-wrap">
+        <div class="trailer-copy" data-reveal>
+          <span class="eyebrow dark">Veja em 30 segundos</span>
+          <h2>O LUMA <em>em movimento</em></h2>
+          <p>Agenda, comandas, lembretes pelo WhatsApp, Kash Back e metas da equipe: tudo num lugar só, do jeito que o seu salão precisa.</p>
+          <div class="trailer-actions">
+            <a href="app.html?demo" class="btn btn-lg">▶ Experimentar sem cadastro</a>
+            <a href="#planos" class="btn btn-lg btn-outline">Ver planos</a>
+          </div>
+          <p class="trailer-note">A demonstração abre um salão de exemplo com dados fictícios. Não precisa de e-mail nem cartão.</p>
+        </div>
+        <div class="trailer-phone" data-reveal>
+          <video id="trailerVideo" muted loop playsinline preload="none" poster="assets/trailer-capa.jpg" aria-label="Trailer do LUMA">
+            <source src="assets/trailer.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="trailer-play" id="trailerToggle" aria-label="Pausar o vídeo">❚❚</button>
         </div>
       </div>
     </section>
@@ -266,6 +290,15 @@
       </div>
     </section>
 
+    <!-- ================= Depoimentos ================= -->
+    <section class="reviews" id="depoimentos">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow dark">Quem usa</span>
+        <h2>Salões que já <em>florescem</em> com o LUMA</h2>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
+    </section>
+
     <!-- ================= Dúvidas ================= -->
     <section class="faq" id="duvidas">
       <div class="section-head" data-reveal>
@@ -295,6 +328,11 @@
       </div>
     </section>
   </main>
+
+  <a class="wa-float" id="waFloat" hidden target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.6 4.9c2 .9 2.8 1 3.8.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>
+    <span>Dúvidas? Fale com a gente</span>
+  </a>
 
   <footer class="footer">
     <a href="#topo" class="logo light"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor" opacity=".14"/><path d="M16 26V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M16 20c-5 0-8-3.5-8-7.5 5 0 8 3.5 8 7.5z" fill="#12a3d3"/><path d="M16 16.5c5 0 8-3.5 8-7.5-5 0-8 3.5-8 7.5z" fill="#70cbea"/></svg><span>LUMA</span></a>
