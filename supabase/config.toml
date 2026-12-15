@@ -1,0 +1,4 @@
+# Configuração usada pelo Supabase CLI (supabase functions deploy).
+# O aviso do Mercado Pago não vem com login, então essa função não exige.
+[functions.mp-webhook]
+verify_jwt = false

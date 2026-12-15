@@ -138,3 +138,25 @@ body.entering .app { animation: appIn 1s cubic-bezier(.22, 1, .36, 1) both; }
 .auth-brand { letter-spacing: .4em !important; font-weight: 700; font-size: 1.15rem !important; color: var(--g700, #0b6d91) !important; margin-bottom: .2rem !important; }
 .auth-salon { color: #5f747c; font-size: .82rem; margin-bottom: 1rem; min-height: .2rem; }
 .brand small .luma { letter-spacing: .18em; color: #a5dcf0; font-weight: 600; }
+
+/* ================= Nuvem: carregando, assinatura pendente ================= */
+.auth-loading { display: grid; place-items: center; gap: 1rem; padding: 2rem 0 1rem; color: #455d66; }
+.auth-loading .spinner { display: block; position: static; width: 34px; height: 34px; border: 3px solid #d0eef9; border-top-color: #0b6d91; border-radius: 50%; animation: spin .8s linear infinite; opacity: 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.auth-signup { font-size: .86rem; color: #455d66; margin-top: .6rem; }
+.auth-signup a { color: #0b6d91; font-weight: 600; }
+.auth-error.ok { color: #0b6d91; }
+.gate-plans { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .4rem 0 .8rem; }
+.gate-plan { position: relative; cursor: pointer; }
+.gate-plan input { position: absolute; opacity: 0; }
+.gate-plan span { display: flex; flex-direction: column; gap: .15rem; padding: .8rem .7rem; border-radius: 14px; border: 1.5px solid #cfe0e6; background: #fff; text-align: left; transition: .2s; }
+.gate-plan b { color: #05344a; font-size: .95rem; }
+.gate-plan b i { font-style: normal; font-size: .68rem; background: #d9a441; color: #fff; border-radius: 999px; padding: .05rem .45rem; margin-left: .25rem; vertical-align: middle; }
+.gate-plan em { font-style: normal; color: #0b6d91; font-weight: 600; font-size: .9rem; }
+.gate-plan input:checked + span { border-color: #12a3d3; background: #ecf8fd; box-shadow: 0 0 0 3px rgba(18, 163, 211, .18); }
+.gate-plan input:focus-visible + span { outline: 2px solid #12a3d3; }
+.gate-norefund { background: #fff4e5; color: #8a4b00; border-radius: 12px; padding: .7rem .8rem; font-size: .8rem; text-align: left; margin-bottom: .8rem; line-height: 1.5; }
+.gate-norefund .a-check { margin-top: .5rem; color: #8a4b00; font-weight: 600; }
+.gate-hint { font-size: .74rem; color: #6b8088; text-align: left; margin: -.3rem 0 .8rem; }
+.gate .a-link { display: block; margin: .3rem auto 0; }
+.gate-norefund .a-check { display: flex; margin-top: .5rem; }

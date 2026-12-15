@@ -965,3 +965,9 @@ button.td-item:hover, a.td-item:hover { background: var(--g50); }
 @media (max-width: 600px) { .td-quick { display: grid; grid-template-columns: repeat(4, 1fr); } .td-quick a.qa { display: none; } .qa { min-width: 0; padding: .6rem .3rem; } .td-hello h2 { font-size: 1.4rem; } }
 .td-list > li { min-width: 0; }
 @media (max-width: 600px) { .td-item .pill { font-size: .66rem; padding: .1rem .45rem; } }
+
+/* ================= Nuvem: indicador de sincronização ================= */
+.sync-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .65rem; border-radius: 999px; font-size: .74rem; background: var(--g50); color: var(--g700); border: 1px solid var(--g100); white-space: nowrap; }
+.sync-pill[data-s="saving"] { color: var(--muted); }
+.sync-pill[data-s="offline"], .sync-pill[data-s="error"] { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
+@media (max-width: 900px) { .sync-pill small { display: none; } .sync-pill { padding: .3rem .45rem; } }

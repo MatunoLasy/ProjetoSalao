@@ -6,6 +6,7 @@
    ========================================================= */
 (() => {
   const IS_DEMO = new URLSearchParams(location.search).has("demo");
+  const CLOUD = !!window.Cloud?.enabled; // contas e dados no Supabase
   const AUTH_KEY = IS_DEMO ? "luma_demo_auth_v1" : "salao_auth_v1";
   const SESSION_KEY = IS_DEMO ? "luma_demo_session_v1" : "salao_session_v1";
   const LOCK_KEY = "salao_lock_v1";
@@ -87,23 +88,29 @@
 
   function setMode(m) {
     mode = m;
-    const setup = m === "setup";
-    $("#authTitle").textContent = setup ? "Crie seu acesso" : "Que bom ter você aqui";
+    const setup = m === "setup", rec = m === "recovery";
+    $("#authTitle").textContent = setup ? "Crie seu acesso" : rec ? "Crie uma nova senha" : "Que bom ter você aqui";
     $("#authSub").textContent = setup
       ? "Primeiro acesso: defina o e-mail e a senha da administração."
-      : "Entre para organizar o seu dia.";
+      : rec ? "Escolha a nova senha da sua conta." : "Entre para organizar o seu dia.";
     $("#nameField").hidden = !setup;
-    $("#pass2Field").hidden = !setup;
-    $("#strength").hidden = !setup;
-    $("#loginRow").hidden = setup;
-    $("#authPass").autocomplete = setup ? "new-password" : "current-password";
-    $("#authSubmit .lbl").textContent = setup ? "Criar acesso e entrar" : "Entrar";
+    $("#pass2Field").hidden = !(setup || rec);
+    $("#strength").hidden = !(setup || rec);
+    $("#loginRow").hidden = setup || rec;
+    $("#authEmail").closest(".a-field").hidden = rec;
+    $("#authPass").autocomplete = setup || rec ? "new-password" : "current-password";
+    $("#authSubmit .lbl").textContent = setup ? "Criar acesso e entrar" : rec ? "Salvar nova senha" : "Entrar";
     $("#authError").textContent = "";
+    const remember = $("#authRemember")?.closest(".a-check");
+    if (remember) remember.hidden = CLOUD;
+    const signup = $("#authSignup");
+    if (signup) signup.hidden = !CLOUD || rec;
   }
 
   function showPanel(which) {
     $("#authForm").hidden = which !== "form";
     $("#forgotPanel").hidden = which !== "forgot";
+    ["cforgot", "gate", "loading"].forEach((k) => { const el = $("#" + k + "Panel"); if (el) el.hidden = which !== k; });
   }
 
   function fail(msg, ...fields) {
@@ -124,7 +131,7 @@
     return s;
   }
   $("#authPass").addEventListener("input", (e) => {
-    if (mode !== "setup") return;
+    if (mode !== "setup" && mode !== "recovery") return;
     const s = strength(e.target.value);
     const lv = [["0%", "#c0533a", ""], ["25%", "#c0533a", "Fraca"], ["45%", "#d08a2f", "Razoável"], ["65%", "#b7a12f", "Boa"], ["85%", "#0e8bb6", "Forte"], ["100%", "#0b6d91", "Excelente"]][s];
     const el = $("#strength i");
@@ -149,6 +156,7 @@
 
   $("#authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (CLOUD) return cloudSubmit();
     const email = $("#authEmail").value.trim().toLowerCase();
     const pass = $("#authPass").value;
     const btn = $("#authSubmit");
@@ -196,6 +204,7 @@
 
   // Esqueci a senha
   $("#forgotBtn").addEventListener("click", () => {
+    if (CLOUD) { showPanel("cforgot"); $("#cfEmail").value = $("#authEmail").value; $("#cfMsg").textContent = ""; return; }
     showPanel("forgot"); $("#resetConfirm").value = ""; $("#resetError").textContent = "";
     const many = users().length > 1;
     $("#forgotMany").hidden = !many;
@@ -243,13 +252,13 @@
     const auth = $("#auth");
     auth.hidden = false;
     auth.classList.remove("leaving");
-    const brand = (store.get("salao_gestao_v1") || {}).settings?.salonName;
+    const brand = CLOUD ? "" : (store.get("salao_gestao_v1") || {}).settings?.salonName;
     $("#authSalon").textContent = brand && brand !== "Meu Salão" ? brand : "";
     $("#authForm").reset();
     $("#authSubmit").classList.remove("loading");
     $("#authSubmit").disabled = false;
     showPanel("form");
-    setMode(account() ? "login" : "setup");
+    setMode(CLOUD || account() ? "login" : "setup");
     buildScene();
     // reinicia animações de crescimento
     const scene = $("#authScene");
@@ -258,8 +267,9 @@
     setTimeout(() => $("#authEmail").focus(), 900);
   }
 
-  function logout() {
+  async function logout() {
     if (IS_DEMO) { location.href = "index.html"; return; }
+    if (CLOUD) { await Cloud.stop(); current = null; showLogin(); return; }
     current = null;
     store.del(SESSION_KEY, sessionStorage);
     store.del(SESSION_KEY);
@@ -270,7 +280,7 @@
   // Usado em Configurações
   const publicUser = (u) => u && { id: u.id, email: u.email, name: u.name, role: u.role || "admin", proId: u.proId || "", photo: u.photo || "" };
   function saveDB(list) { store.set(AUTH_KEY, { users: list }); }
-  window.Auth = {
+  const LOCAL_API = {
     account: () => publicUser(current || account()),
     currentUser: () => publicUser(current) || { role: "admin", name: "Administração" },
     users: () => users().map(publicUser),
@@ -311,6 +321,200 @@
     },
   };
 
+  // ---------- na nuvem: as contas ficam no Supabase ----------
+  const CLOUD_API = {
+    account: () => publicUser(current),
+    currentUser: () => publicUser(current) || { role: "admin", name: "Administração" },
+    users: () => Cloud.members.map(publicUser),
+    logout,
+    async saveUser({ id, name, email, role, proId, password, photo }) {
+      try {
+        await Cloud.invoke("equipe", { action: "salvar", id, name, email, role, proId, password, photo: photo || "" });
+        await Cloud.loadMembers();
+        if (id === current?.id) { Object.assign(current, { name, email, role, proId, photo: photo || "" }); fillUser(); }
+        return null;
+      } catch (e) { return e.message; }
+    },
+    async removeUser(id) {
+      try { await Cloud.invoke("equipe", { action: "remover", id }); await Cloud.loadMembers(); return null; } catch (e) { return e.message; }
+    },
+    async changeCredentials({ current: pass, email, name, password }) {
+      const sb = Cloud.sb;
+      const { error: e1 } = await sb.auth.signInWithPassword({ email: current.email, password: pass });
+      if (e1) return "Senha atual incorreta.";
+      const upd = {};
+      if (password) upd.password = password;
+      if (email && email !== current.email) upd.email = email;
+      if (Object.keys(upd).length) {
+        const { error } = await sb.auth.updateUser(upd);
+        if (error) return /already|registered/i.test(error.message) ? "Já existe uma conta com esse e-mail." : error.message;
+      }
+      await sb.rpc("update_my_profile", { p_name: name || "" });
+      current.name = name || current.name;
+      fillUser();
+      await Cloud.loadMembers();
+      return upd.email ? "Enviamos um link para o novo e-mail. A troca vale depois que você confirmar por lá." : null;
+    },
+  };
+  window.Auth = CLOUD ? CLOUD_API : LOCAL_API;
+
+  // ---------- login na nuvem ----------
+  const errPt = (m = "") => /invalid login|invalid credentials/i.test(m) ? "E-mail ou senha incorretos."
+    : /not confirmed/i.test(m) ? "Confirme seu e-mail pelo link que enviamos e tente de novo."
+    : /rate|too many/i.test(m) ? "Muitas tentativas. Aguarde um pouco e tente de novo."
+    : /fetch|network/i.test(m) ? "Sem conexão com a internet." : m || "Não foi possível entrar.";
+
+  async function cloudSubmit() {
+    const btn = $("#authSubmit");
+    const pass = $("#authPass").value;
+    if (mode === "recovery") {
+      if (pass.length < 6) return fail("A senha precisa ter pelo menos 6 caracteres.", "#authPass");
+      if (pass !== $("#authPass2").value) return fail("As senhas não conferem.", "#authPass2");
+      btn.classList.add("loading"); btn.disabled = true;
+      const { data, error } = await Cloud.sb.auth.updateUser({ password: pass });
+      btn.classList.remove("loading"); btn.disabled = false;
+      if (error) return fail(errPt(error.message), "#authPass");
+      history.replaceState(null, "", location.pathname);
+      return boot(data.user);
+    }
+    const email = $("#authEmail").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Digite um e-mail válido.", "#authEmail");
+    if (!pass) return fail("Digite sua senha.", "#authPass");
+    btn.classList.add("loading"); btn.disabled = true;
+    const { data, error } = await Cloud.sb.auth.signInWithPassword({ email, password: pass });
+    btn.classList.remove("loading"); btn.disabled = false;
+    if (error) return fail(errPt(error.message), "#authEmail", "#authPass");
+    boot(data.user);
+  }
+
+  // carrega o salão da nuvem e entra (ou mostra a assinatura pendente)
+  async function boot(user) {
+    showPanel("loading");
+    $("#loadingMsg").textContent = "Carregando seu salão…";
+    try {
+      const { member } = await Cloud.start(user);
+      current = { ...member };
+      if (window.LUMA_CONFIG?.exigirAssinatura && !Cloud.subActive()) {
+        if (new URLSearchParams(location.search).get("assinatura") === "retorno") {
+          $("#loadingMsg").textContent = "Confirmando o pagamento com o Mercado Pago…";
+          for (let i = 0; i < 4 && !Cloud.subActive(); i++) {
+            try { await Cloud.refreshSubscription(); } catch (e) { /* tenta de novo */ }
+            if (!Cloud.subActive()) await new Promise((r) => setTimeout(r, 3000));
+          }
+        }
+        if (!Cloud.subActive()) return showGate(user);
+      }
+      history.replaceState(null, "", location.pathname + location.hash);
+      enter();
+    } catch (e) {
+      console.error(e);
+      showPanel("form");
+      fail(errPt(e.message) === e.message ? `Não foi possível carregar o salão: ${e.message}` : errPt(e.message));
+    }
+  }
+
+  // ---------- assinatura pendente ----------
+  function showGate(user) {
+    const admin = current?.role === "admin";
+    const sub = Cloud.subscription;
+    const ended = sub && ["cancelled", "paused"].includes(sub.status);
+    const plan = sub?.plan || user.user_metadata?.plan || "mensal";
+    $("#gateTitle").textContent = ended ? "Sua assinatura terminou" : "Falta só ativar a assinatura 🌱";
+    $("#gateSub").textContent = admin
+      ? "O pagamento é feito no Mercado Pago, com segurança. Assim que for aprovado, o LUMA abre para você e sua equipe."
+      : "A assinatura do salão está pendente. Peça para a administração do salão regularizar e depois toque em verificar.";
+    $("#gateAdmin").hidden = !admin;
+    document.querySelectorAll("[name=gatePlan]").forEach((r) => { r.checked = r.value === plan; });
+    $("#gateEmail").value = sub?.payer_email || current?.email || user.email || "";
+    $("#gateAgree").checked = false;
+    syncGatePlan();
+    $("#gateError").textContent = "";
+    showPanel("gate");
+  }
+  function syncGatePlan() {
+    const anual = document.querySelector("[name=gatePlan]:checked")?.value === "anual";
+    $("#gateNoRefund").hidden = !anual;
+  }
+  document.addEventListener("change", (e) => { if (e.target.name === "gatePlan") syncGatePlan(); });
+
+  async function gatePay() {
+    const plan = document.querySelector("[name=gatePlan]:checked")?.value || "mensal";
+    const email = $("#gateEmail").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("#gateError").textContent = "Digite o e-mail da conta do Mercado Pago."; return; }
+    if (plan === "anual" && !$("#gateAgree").checked) { $("#gateError").textContent = "Para o plano anual, marque que você leu o aviso de não reembolso."; return; }
+    const btn = $("#gatePay");
+    btn.classList.add("loading"); btn.disabled = true;
+    try {
+      const r = await Cloud.invoke("assinatura", { action: "criar", plan, payer_email: email });
+      if (!r.init_point) throw new Error("O Mercado Pago não devolveu o link de pagamento.");
+      location.href = r.init_point;
+    } catch (e) {
+      $("#gateError").textContent = e.message;
+      btn.classList.remove("loading"); btn.disabled = false;
+    }
+  }
+  async function gateCheck() {
+    const btn = $("#gateCheck");
+    btn.disabled = true; btn.textContent = "Verificando…";
+    try { await Cloud.refreshSubscription(); } catch (e) { $("#gateError").textContent = e.message; }
+    btn.disabled = false; btn.textContent = "Já paguei · verificar";
+    if (Cloud.subActive()) { history.replaceState(null, "", location.pathname); enter(); }
+    else if (!$("#gateError").textContent) $("#gateError").textContent = "Ainda não encontramos o pagamento aprovado. Se acabou de pagar, aguarde um minuto e verifique de novo.";
+  }
+
+  // painéis extras da tela de acesso (só na nuvem)
+  if (CLOUD) {
+    $("#authForm .auth-foot").insertAdjacentHTML("afterend", `<p class="auth-signup" id="authSignup">Ainda não tem conta? <a href="index.html#planos">Assine o LUMA</a></p>`);
+    $("#authCard").insertAdjacentHTML("beforeend", `
+      <div class="auth-panel" id="loadingPanel" hidden>
+        <div class="auth-loading"><span class="spinner"></span><p id="loadingMsg">Carregando…</p></div>
+      </div>
+      <div class="auth-panel" id="cforgotPanel" hidden>
+        <h1>Esqueceu a senha?</h1>
+        <p class="auth-sub">Enviamos um link para o seu e-mail para você criar uma senha nova.</p>
+        <label class="a-field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>
+          <input type="email" id="cfEmail" placeholder=" " autocomplete="username" /><span>E-mail</span></label>
+        <p class="auth-error" id="cfMsg" role="alert"></p>
+        <button type="button" class="auth-btn" id="cfSend"><span class="lbl">Enviar link</span><span class="spinner" aria-hidden="true"></span></button>
+        <p class="auth-foot">Se você é da equipe, a administração do salão também pode trocar sua senha em <i>Usuários e permissões</i>.</p>
+        <button type="button" class="a-link back" data-back>← Voltar para o login</button>
+      </div>
+      <div class="auth-panel gate" id="gatePanel" hidden>
+        <h1 id="gateTitle">Falta só ativar a assinatura</h1>
+        <p class="auth-sub" id="gateSub"></p>
+        <div id="gateAdmin">
+          <div class="gate-plans">
+            <label class="gate-plan"><input type="radio" name="gatePlan" value="mensal" /><span><b>Mensal</b><em>R$ 199,99/mês</em></span></label>
+            <label class="gate-plan"><input type="radio" name="gatePlan" value="anual" /><span><b>Anual <i>20% off</i></b><em>R$ 1.920/ano</em></span></label>
+          </div>
+          <div class="gate-norefund" id="gateNoRefund" hidden>
+            ⚠️ <b>Plano anual sem reembolso:</b> em caso de desistência no meio do período, NÃO haverá reembolso do valor pago.
+            <label class="a-check"><input type="checkbox" id="gateAgree" /> <span></span>Li e concordo</label>
+          </div>
+          <label class="a-field"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>
+            <input type="email" id="gateEmail" placeholder=" " /><span>E-mail da sua conta do Mercado Pago</span></label>
+          <p class="gate-hint">Use o mesmo e-mail da conta do Mercado Pago que vai pagar, senão o pagamento é recusado.</p>
+          <button type="button" class="auth-btn" id="gatePay"><span class="lbl">Ir para o pagamento</span><span class="spinner" aria-hidden="true"></span></button>
+        </div>
+        <p class="auth-error" id="gateError" role="alert"></p>
+        <button type="button" class="a-link" id="gateCheck">Já paguei · verificar</button>
+        <button type="button" class="a-link back" id="gateOut">Sair</button>
+      </div>`);
+    $("#cfSend").addEventListener("click", async () => {
+      const email = $("#cfEmail").value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("#cfMsg").textContent = "Digite um e-mail válido."; return; }
+      const b = $("#cfSend"); b.classList.add("loading"); b.disabled = true;
+      const { error } = await Cloud.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      b.classList.remove("loading"); b.disabled = false;
+      $("#cfMsg").textContent = error ? errPt(error.message) : "Pronto! Se esse e-mail tiver conta, o link chega em alguns minutos (veja também o spam).";
+      $("#cfMsg").classList.toggle("ok", !error);
+    });
+    document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => showPanel("form")));
+    $("#gatePay").addEventListener("click", gatePay);
+    $("#gateCheck").addEventListener("click", gateCheck);
+    $("#gateOut").addEventListener("click", logout);
+  }
+
   // ---------------- Início ----------------
   if (IS_DEMO) {
     // demonstração: entra direto como administração do salão de exemplo
@@ -318,7 +522,23 @@
     if (!list.some((u) => u.id === "demo")) { list = [{ id: "demo", email: "demo@luma.app", name: "Visitante", role: "admin", salt: "", hash: "" }, ...list]; store.set(AUTH_KEY, { users: list }); }
     startSession(list.find((u) => u.id === "demo"), false);
   }
-  if (hasSession()) {
+  if (CLOUD) {
+    // link de "nova senha" do e-mail
+    let recovering = /type=recovery/.test(location.hash);
+    Cloud.sb.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") { recovering = true; showLogin(); showPanel("form"); setMode("recovery"); }
+    });
+    showLogin();
+    if (recovering) setMode("recovery");
+    else {
+      showPanel("loading");
+      Cloud.sb.auth.getSession().then(({ data }) => {
+        if (recovering) return;
+        if (data.session?.user) boot(data.session.user);
+        else showPanel("form");
+      });
+    }
+  } else if (hasSession()) {
     fillUser();
     document.body.classList.remove("locked");
     $("#auth").hidden = true;

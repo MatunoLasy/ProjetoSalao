@@ -168,9 +168,11 @@ function openUser(u = {}) {
     onDelete: editing ? () => {
       if (u.id === currentUser().id) { toast("Você não pode excluir seu próprio usuário"); return false; }
       if (!confirm(`Excluir o acesso de ${u.name || u.email}?`)) return false;
-      const err = window.Auth.removeUser(u.id);
-      if (err) { toast(err); return false; }
-      render();
+      Promise.resolve(window.Auth.removeUser(u.id)).then((err) => {
+        if (err) return toast(err);
+        closeModal(); render(); toast("Acesso removido");
+      });
+      return false;
     } : null,
   });
 }
@@ -179,8 +181,9 @@ function openUser(u = {}) {
 function renderConfig(view) {
   const st = S.settings;
   const me = currentUser();
-  const sub = S.subscription;
+  const sub = window.Cloud?.enabled ? null : S.subscription;
   view.innerHTML = `
+    ${window.Cloud?.enabled && isAdmin() ? cloudSubHTML() : ""}
     ${sub && isAdmin() ? `<div class="card card-pad sub-card">
       <div><small class="muted">Sua assinatura</small><h3>${esc(sub.planName || "")} · ${money(sub.price)}/${esc(sub.cycle || "")}</h3>
         <p class="muted">Desde ${fmtDate(String(sub.startedAt).slice(0, 10))} · próxima cobrança ${fmtDate(String(sub.nextBilling).slice(0, 10))}
@@ -323,6 +326,43 @@ function renderConfig(view) {
     persist(); render(); toast("Dados apagados");
   });
 }
+
+// ---------------- Assinatura de verdade (Mercado Pago, pela nuvem) ----------------
+const SUB_STATUS = { authorized: ["Ativa", "pill-green"], pending: ["Aguardando pagamento", "pill-amber"], paused: ["Pausada", "pill-amber"], cancelled: ["Cancelada", "pill-red"] };
+function cloudSubHTML() {
+  const s = Cloud.subscription;
+  const st = SUB_STATUS[s?.status] || ["Sem assinatura", "pill-gray"];
+  const plan = s?.plan === "anual" ? "Plano anual · R$ 1.920/ano" : s?.plan === "mensal" ? "Plano mensal · R$ 199,99/mês" : "Nenhum plano";
+  const d = (x) => (x ? fmtDate(String(x).slice(0, 10)) : "—");
+  return `<div class="card card-pad sub-card" id="cloudSub">
+    <div><small class="muted">Sua assinatura (Mercado Pago)</small><h3>${plan}</h3>
+      <p class="muted">${s?.status === "authorized" ? `Próxima cobrança em ${d(s.next_payment_date)}` : s?.paid_until && new Date(s.paid_until) > new Date() ? `Acesso garantido até ${d(s.paid_until)}` : "O pagamento e o cartão ficam no Mercado Pago."}</p>
+      ${s?.plan === "anual" ? `<p class="sub-norefund">⚠️ Plano anual sem reembolso em caso de desistência no meio do período.</p>` : ""}
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem">
+        <button type="button" class="btn btn-light btn-sm" data-sub="verificar">↻ Verificar pagamento</button>
+        ${s?.status === "authorized" ? `<button type="button" class="btn btn-danger btn-sm" data-sub="cancelar">Cancelar assinatura</button>` : ""}
+      </div></div>
+    <span class="pill ${st[1]}">${st[0]}</span>
+  </div>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("#cloudSub [data-sub]");
+  if (!b) return;
+  if (b.dataset.sub === "cancelar") {
+    const anual = Cloud.subscription?.plan === "anual";
+    const msg = anual
+      ? "Cancelar a assinatura anual?\n\nNão haverá reembolso do valor pago. O acesso continua até o fim do período já pago."
+      : "Cancelar a assinatura mensal?\n\nAs próximas cobranças param. O acesso continua até o fim do mês já pago.";
+    if (!confirm(msg)) return;
+  }
+  b.disabled = true;
+  try {
+    if (b.dataset.sub === "cancelar") await Cloud.invoke("assinatura", { action: "cancelar" }).then(() => Cloud.refreshSubscription());
+    else await Cloud.refreshSubscription();
+    render();
+    toast(b.dataset.sub === "cancelar" ? "Assinatura cancelada" : "Assinatura atualizada", { noUndo: true });
+  } catch (err) { toast(err.message, { noUndo: true }); b.disabled = false; }
+});
 
 VIEWS.profissionais = { title: "Profissionais", render: renderPros };
 VIEWS.servicos = { title: "Serviços", render: renderServices };

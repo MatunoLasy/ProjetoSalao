@@ -23,6 +23,14 @@ const CHECKOUT_MENSAL = "https://link-do-plano-mensal";
 const CHECKOUT_ANUAL = "https://link-do-plano-anual";
 ```
 
+## Nuvem (Supabase) e cobrança (Mercado Pago)
+Passo a passo completo em **[GUIA-SUPABASE-MERCADOPAGO.md](GUIA-SUPABASE-MERCADOPAGO.md)**.
+- `js/config.js`: endereço e chave pública do Supabase. Vazio = o LUMA funciona só no aparelho, como antes.
+- `supabase/migrations/`: tabelas e regras de acesso (rodar no SQL Editor).
+- `supabase/functions/`: `assinatura` (Mercado Pago), `mp-webhook` (avisos do Mercado Pago) e `equipe` (acessos da equipe).
+- `js/cloud.js`: guarda os dados na nuvem, junta alterações feitas em aparelhos diferentes e atualiza em tempo real.
+- `js/vendor/supabase.js`: biblioteca oficial do Supabase (supabase-js 2.45.4, licença MIT).
+
 ## Site de apresentação: o que configurar
 No início de `js/landing.js`:
 - `WHATSAPP_NUMERO`: número do botão flutuante de WhatsApp (DDD + número, só dígitos). Vazio = botão escondido.
@@ -111,4 +119,4 @@ No início de `js/landing.js`:
 
 ## Importante
 Os dados do sistema ficam salvos **no navegador do aparelho** onde ele é usado. As cópias automáticas protegem contra erros, mas, se os dados do navegador forem apagados, só a pasta (ou um arquivo baixado) salva os dados.
-Cobrança automática, agendamento online pela cliente, envio automático de WhatsApp e dados compartilhados entre aparelhos **precisam de um servidor**.
+Com o Supabase ligado, os dados ficam na nuvem e são os mesmos em todos os aparelhos, e a cobrança dos planos passa pelo Mercado Pago. Agendamento online pela cliente e lembretes de WhatsApp sem o sistema aberto ainda não foram feitos.

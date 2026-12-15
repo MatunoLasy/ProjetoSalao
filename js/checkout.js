@@ -1,11 +1,15 @@
 /* =========================================================
-   Página de assinatura (modo de teste)
-   - Só e-mail e senha são obrigatórios
-   - Nenhuma cobrança é feita
-   - Dados do cartão NUNCA são salvos nem enviados
+   Página de assinatura
+   - Com o Supabase configurado (js/config.js): cria a conta de verdade
+     e leva ao Mercado Pago para pagar. O cartão é digitado só lá.
+   - Sem o Supabase: modo de teste (só e-mail e senha; nada é cobrado).
+   - Dados de cartão NUNCA são salvos nem enviados pelo LUMA.
    ========================================================= */
 (() => {
-  const TEST_MODE = true;
+  const CFG = window.LUMA_CONFIG || {};
+  const SB = CFG.supabaseUrl && CFG.supabaseKey && window.supabase?.createClient
+    ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, storageKey: "luma_sb_auth" } }) : null;
+  const TEST_MODE = !SB;
   const AUTH_KEY = "salao_auth_v1", SESSION_KEY = "salao_session_v1", DATA_KEY = "salao_gestao_v1";
   const PLANS = {
     mensal: { name: "Plano Mensal", price: 199.99, cycle: "mês", months: 1, sub: "Cobrado todo mês. Todas as funcionalidades." },
@@ -100,7 +104,7 @@
     const err = $("#cNumber").closest(".f").querySelector(".err");
     err.textContent = n.length >= 13 && !luhn(n) ? "Número de cartão inválido" : "";
   }
-  ["#cNumber", "#cName", "#cExp"].forEach((s) => $(s).addEventListener("input", drawCard));
+  ["#cNumber", "#cName", "#cExp"].forEach((s) => $(s)?.addEventListener("input", drawCard));
   $("#cCvv").addEventListener("focus", () => $("#cardPreview").classList.add("flip"));
   $("#cCvv").addEventListener("blur", () => $("#cardPreview").classList.remove("flip"));
   $("#cardType").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; cardType = b.dataset.v; $$("#cardType button").forEach((x) => x.classList.toggle("on", x === b)); drawSummary(); });
@@ -167,6 +171,12 @@
 
     const btn = $("#coSubmit");
     btn.classList.add("loading"); btn.disabled = true;
+    if (!TEST_MODE) {
+      try { await realSubmit(email, pass); } catch (err) { $("#formError").textContent = err.message; }
+      btn.classList.remove("loading"); btn.disabled = false;
+      ["#cNumber", "#cName", "#cExp", "#cCvv"].forEach((s) => { const el = $(s); if (el) el.value = ""; });
+      return;
+    }
     try {
       const list = users();
       let user = list.find((u) => u.email === email);
@@ -219,6 +229,60 @@
       btn.classList.remove("loading"); btn.disabled = false;
     }
   });
+
+  // ---------------- modo real: Mercado Pago ----------------
+  if (!TEST_MODE) {
+    $(".test-banner")?.remove();
+    $(".sum-test")?.remove();
+    $(".pay-tabs").hidden = true;
+    $$(".pay-panel").forEach((p) => { p.hidden = true; p.dataset.panel = "off"; });
+    $(".pay-tabs").insertAdjacentHTML("afterend", `<div class="mp-box">
+      <div class="mp-logo" aria-hidden="true">🔒</div>
+      <div><b>Pagamento seguro pelo Mercado Pago</b>
+        <p>Depois de criar a conta, você vai para o Mercado Pago para cadastrar o cartão de crédito. O LUMA não vê nem guarda os dados do cartão. A cobrança se repete sozinha: todo mês no plano mensal, todo ano no anual.</p></div>
+    </div>
+    <div class="co-grid"><label class="f full"><span>E-mail da sua conta do Mercado Pago</span><input type="email" id="fMpEmail" placeholder="Se for o mesmo do login, pode deixar vazio" autocomplete="email" /><small class="err"></small></label></div>
+    <p class="secure">O Mercado Pago recusa o pagamento se o e-mail informado for diferente do e-mail da conta que paga.</p>`);
+    $("#coSubmit .lbl").textContent = "Criar conta e ir para o pagamento";
+    $(".co-foot").textContent = "🔒 Pagamento processado pelo Mercado Pago";
+  }
+
+  async function realSubmit(email, pass) {
+    const name = $("#fName").value.trim();
+    const salon = $("#fSalon").value.trim();
+    const payer = ($("#fMpEmail").value.trim() || email).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer)) { fieldErr("#fMpEmail", "E-mail inválido"); throw new Error("Confira o e-mail do Mercado Pago."); }
+    const billing = {
+      phone: $("#fPhone").value, document: $("#fDoc").value,
+      address: { cep: $("#fCep").value, street: $("#fStreet").value.trim(), number: $("#fNumber").value.trim(), complement: $("#fComp").value.trim(), district: $("#fDistrict").value.trim(), city: $("#fCity").value.trim(), uf: $("#fUf").value },
+      team: $("#fTeam").value, source: $("#fSource").value,
+      agreedNoRefundAt: plan === "anual" ? new Date().toISOString() : null,
+    };
+    const appUrl = new URL("app.html", location.href).href;
+    let { data, error } = await SB.auth.signUp({ email, password: pass, options: { data: { name, salon_name: salon, plan, billing }, emailRedirectTo: appUrl } });
+    if (error && /already|registered|exists/i.test(error.message)) {
+      ({ data, error } = await SB.auth.signInWithPassword({ email, password: pass }));
+      if (error) throw new Error("Este e-mail já tem conta LUMA. Entre em “Já tenho conta” (ou use “Esqueci a senha” lá).");
+    } else if (error) throw new Error(/password/i.test(error.message) ? "Escolha uma senha mais forte." : error.message);
+
+    if (!data.session) {
+      // o Supabase pede confirmação do e-mail antes do primeiro login
+      $("#doneTitle").textContent = "Confirme seu e-mail 📩";
+      $("#doneText").innerHTML = `Enviamos um link para <b>${email.replace(/[<>&"]/g, "")}</b>. Abra o link para ativar a conta e depois entre no LUMA para concluir o pagamento.`;
+      $("#coDone").hidden = false;
+      return;
+    }
+    const { error: e2 } = await SB.rpc("create_salon", { p_salon_name: salon, p_user_name: name });
+    if (e2) throw new Error("Não foi possível criar o salão: " + e2.message);
+    const { data: r, error: e3 } = await SB.functions.invoke("assinatura", { body: { action: "criar", plan, payer_email: payer } });
+    let msg = e3?.message || r?.error;
+    if (e3) { try { const j = await e3.context?.json?.(); if (j?.error) msg = j.error; } catch (x) { /* ignora */ } }
+    if (msg || !r?.init_point) throw new Error("A conta foi criada, mas o pagamento não abriu: " + (msg || "sem link") + ". Entre no LUMA para tentar de novo.");
+    $("#doneTitle").textContent = "Conta criada! 🌸";
+    $("#doneText").textContent = "Abrindo o Mercado Pago para o pagamento…";
+    $("#coDone").hidden = false;
+    location.href = r.init_point;
+  }
 
   drawSummary();
   drawCard();

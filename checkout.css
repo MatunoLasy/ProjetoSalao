@@ -141,3 +141,9 @@ button { cursor: pointer; }
   .co-grid { grid-template-columns: 1fr; }
   .pay-tabs button { padding: .6rem .3rem; font-size: .85rem; }
 }
+
+/* Mercado Pago (modo real) */
+.mp-box { display: flex; gap: .9rem; align-items: flex-start; padding: 1rem 1.1rem; border-radius: 16px; background: #ecf8fd; border: 1px solid #a5dcf0; margin-bottom: 1rem; }
+.mp-logo { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #fff; font-size: 1.3rem; flex: none; }
+.mp-box b { color: #05344a; }
+.mp-box p { color: #455d66; font-size: .88rem; margin-top: .25rem; line-height: 1.5; }
