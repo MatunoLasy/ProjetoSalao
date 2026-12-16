@@ -57,6 +57,8 @@ npx supabase functions deploy mp-webhook --no-verify-jwt
 
 O *project ref* é o código no endereço do projeto: `https://SEU_PROJECT_REF.supabase.co`.
 
+**Sem terminal (pelo painel do Supabase):** para cada função, vá em **Edge Functions → Deploy a new function → Via Editor**, dê o nome exato (`assinatura`, `equipe` ou `mp-webhook`), apague o código de exemplo, cole todo o conteúdo do arquivo correspondente da pasta `supabase/painel/` e clique em **Deploy function**. Depois, só na `mp-webhook`: abra a função → **Details** (ou Settings) → desligue **Verify JWT** (às vezes chamado "Enforce JWT verification") → salve.
+
 ## 4. Guardar os segredos (Supabase)
 
 **Edge Functions → Secrets → Add new secret**
