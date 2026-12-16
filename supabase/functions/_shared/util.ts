@@ -44,7 +44,11 @@ export async function mp(path: string, init: RequestInit = {}) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers || {}) },
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Mercado Pago ${res.status}: ${body?.message || JSON.stringify(body).slice(0, 300)}`);
+  if (!res.ok) {
+    const err = new Error(`Mercado Pago ${res.status}: ${body?.message || JSON.stringify(body).slice(0, 300)}`) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
   return body;
 }
 

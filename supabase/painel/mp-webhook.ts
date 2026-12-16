@@ -51,7 +51,11 @@ async function mp(path: string, init: RequestInit = {}) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers || {}) },
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Mercado Pago ${res.status}: ${body?.message || JSON.stringify(body).slice(0, 300)}`);
+  if (!res.ok) {
+    const err = new Error(`Mercado Pago ${res.status}: ${body?.message || JSON.stringify(body).slice(0, 300)}`) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
   return body;
 }
 
@@ -126,6 +130,12 @@ Deno.serve(async (req) => {
     }
     return json({ ok: true });
   } catch (e) {
+    // Aviso de algo que não existe no Mercado Pago (ex.: "Simular notificação", que usa um id
+    // inventado). Não adianta tentar de novo: responde OK para o Mercado Pago parar.
+    if ((e as { status?: number })?.status === 404) {
+      console.log("aviso ignorado: id não encontrado no Mercado Pago", type, id);
+      return json({ ok: true, ignored: "não encontrado no Mercado Pago" });
+    }
     console.error(e);
     // 500 faz o Mercado Pago tentar de novo mais tarde
     return json({ error: e instanceof Error ? e.message : String(e) }, 500);
